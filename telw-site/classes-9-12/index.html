@@ -200,6 +200,15 @@ footer a{text-underline-offset:3px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .site-head,:root:not([data-theme="light"]) .head-bar{background:#1A2A45!important}:root:not([data-theme="light"]) .site-head nav#primary-nav.open{background:#1A2A45!important}}
 :root[data-theme="dark"] .site-head,:root[data-theme="dark"] .head-bar{background:#1A2A45!important}
 </style>
+<script data-cfasync="false">
+  if (location.hostname === 'manuvikraman.com') {
+    const tracker = document.createElement('script');
+    tracker.src = 'https://tracker.metricool.com/resources/be.js';
+    tracker.async = true;
+    tracker.onload = () => beTracker.t({ hash: 'ea8224c3b58fdafe354b81618ecac51' });
+    document.head.appendChild(tracker);
+  }
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
