@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Challenge · TELW</title>
+<meta name="description" content="A free 2-minute game. Pick your arena, play 6 rounds and see how well you speak at school, college or work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly game host. Short words, quick wins, a little rivalry, no judging.
+   IDEA: an arcade challenge with two arenas (School / College & Work), rounds, a clock, ranks.
+   PICTURE: player-select cards, then a chat scene per round and big tap cards.
+   COLOUR and TYPE: TELW navy, coral action, sunshine XP, mint success; Nunito, rounded and bold.
+   LAYOUT: one centred column, sticky top bar with progress and XP, answer button pinned at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0e1424);--card:light-dark(#fff,#18213a);--ink:light-dark(#14203d,#eef2fb);--soft:light-dark(#5b6782,#a8b3cc);--line:light-dark(#dfe4ef,#2a3554);--navy:#16285a;--coral:#ff5a4e;--coral-d:#d9392e;--sun:#ffc93c;--mint:#22b07d;--mint-bg:light-dark(#e3f7ee,#123528);--sel:light-dark(#fff1ef,#3a1f24);--purple:#7b5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
+.top .wrap{display:flex;align-items:center;gap:14px}
+.logo{text-decoration:none;font-weight:900;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px;flex:none}
+.logo svg{width:22px;height:22px}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mint),#4fd29f);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.xp{flex:none;font-weight:900;font-size:15px;display:flex;align-items:center;gap:4px}
+.xp b{color:var(--sun);font-size:18px}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="TELW home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z"/></svg>TELW</a>
+  <div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i id="bar"></i></div>
+  <div class="xp" aria-live="polite"><b>&#9733;</b><span id="xp">0</span>&nbsp;XP</div>
+</div></header>
+
+<style>
+.screen{display:none;padding:18px 0 150px;animation:pop .35s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:900;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:clamp(24px,5vw,30px);line-height:1.15;font-weight:900;margin:6px 0 12px;text-wrap:balance}
+.lead{color:var(--soft);font-size:18px;margin:0 0 20px}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:16px 20px;font-weight:900;font-size:19px;color:#fff;background:var(--coral);box-shadow:0 5px 0 var(--coral-d);transition:transform .08s,box-shadow .08s;text-align:center;text-decoration:none}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--coral-d)}
+.big:disabled{background:var(--line);color:var(--soft);box-shadow:0 5px 0 light-dark(#c9d0df,#1d2640);cursor:default}
+.ghost{display:block;width:100%;margin-top:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:13px;font-weight:800;text-align:center;text-decoration:none}
+.small{font-size:14px;color:var(--soft);margin-top:14px;text-align:center}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:8px 0 18px}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;border:3px solid var(--line);border-bottom-width:7px;border-radius:24px;background:var(--card);color:var(--ink);padding:16px 12px 18px;transition:transform .1s,border-color .15s}
+.path:hover{transform:translateY(-3px)}
+.path:active{transform:translateY(3px)}
+.path svg{width:100%;max-width:150px;height:auto}
+.path strong{font-size:20px;font-weight:900;line-height:1.15}
+.path span{font-size:14px;color:var(--soft);font-weight:700}
+.path.s{border-color:var(--purple)}.path.p{border-color:var(--coral)}
+.path em{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:900;color:#fff;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.path.s em{background:var(--purple)}.path.p em{background:var(--coral)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
+.rules span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
+@media(max-width:420px){.path strong{font-size:17px}}
+</style>
+<main class="wrap">
+
+<section class="screen on" id="s-start">
+  <h1>The Speaking Challenge</h1>
+  <p class="lead">6 rounds. A clock. Points for every answer and bonus points for speed. How high can you rank? First, pick your arena.</p>
+  <div class="vs">
+    <button class="path s" data-path="school">
+      <em>Classes 9–12</em>
+      <svg viewBox="0 0 150 110" aria-hidden="true">
+        <ellipse cx="75" cy="104" rx="52" ry="5" fill="currentColor" opacity=".08"/>
+        <rect x="38" y="30" width="74" height="70" rx="18" fill="#7b5cff"/>
+        <rect x="50" y="18" width="50" height="22" rx="11" fill="none" stroke="#5a3fe0" stroke-width="7"/>
+        <rect x="48" y="58" width="54" height="30" rx="9" fill="#9c86ff"/>
+        <rect x="70" y="52" width="10" height="14" rx="3" fill="#ffc93c"/>
+        <path d="M118 18l3 7 7 .6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L108 25.6l7-.6z" fill="#ffc93c"/>
+      </svg>
+      <strong>I'm in school</strong>
+      <span>Classes, projects, presentations</span>
+    </button>
+    <button class="path p" data-path="pro">
+      <em>18+</em>
+      <svg viewBox="0 0 150 110" aria-hidden="true">
+        <ellipse cx="75" cy="104" rx="52" ry="5" fill="currentColor" opacity=".08"/>
+        <rect x="30" y="38" width="90" height="62" rx="14" fill="#ff5a4e"/>
+        <rect x="56" y="24" width="38" height="20" rx="8" fill="none" stroke="#d9392e" stroke-width="7"/>
+        <rect x="30" y="60" width="90" height="8" fill="#d9392e"/>
+        <rect x="68" y="56" width="14" height="16" rx="3" fill="#ffc93c"/>
+        <circle cx="124" cy="22" r="6" fill="#22b07d"/>
+      </svg>
+      <strong>I'm in college or working</strong>
+      <span>Interviews, meetings, the job</span>
+    </button>
+  </div>
+  <div class="rules"><span>2 minutes</span><span>Free</span><span>Nobody sees your answers</span></div>
+  <p class="small" id="best"></p>
+</section>
+
+<style>
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 4px}
+.round{font-weight:900;color:var(--coral);font-size:15px;margin:0}
+.combo{font-weight:900;font-size:14px;color:var(--purple);white-space:nowrap}
+.skill{font-weight:800;color:var(--soft);font-size:15px;margin:0 0 10px}
+.clock{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 16px}
+.clock i{display:block;height:100%;width:100%;background:var(--sun);transform-origin:left}
+.scene{display:flex;gap:12px;align-items:flex-end;margin:0 0 16px}
+.who{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:var(--navy);text-align:center;line-height:1.1;padding:4px}
+.say{background:var(--navy);color:#fff;border-radius:20px 20px 20px 6px;padding:14px 18px;font-weight:800;font-size:19px;line-height:1.35}
+.say small{display:block;color:var(--sun);font-size:13px;font-weight:800;margin-bottom:2px}
+.school .who,.school .say{background:#4a32c9}
+.ask{font-weight:900;font-size:20px;margin:6px 0 12px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;min-height:56px;font-weight:700;font-size:17px;line-height:1.35;transition:transform .08s,border-color .15s,background .15s}
+.opt:active{transform:translateY(2px)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--coral);background:var(--sel)}
+.opt[aria-pressed=true] .k{border-color:var(--coral);background:var(--coral);color:#fff}
+</style>
+<section class="screen" id="s-q" aria-live="polite">
+  <div class="hud"><p class="round" id="q-round"></p><span class="combo" id="combo"></span></div>
+  <p class="skill" id="q-skill"></p>
+  <div class="clock" aria-hidden="true"><i id="clock"></i></div>
+  <div class="scene"><div class="who" id="q-who"></div><div class="say" id="q-say"></div></div>
+  <p class="ask">What do you usually do?</p>
+  <ul class="opts" id="q-opts"></ul>
+</section>
+
+<style>
+.medal{display:grid;place-items:center;margin:4px 0}
+.medal svg{width:170px;height:170px;animation:spin .9s cubic-bezier(.3,1.5,.5,1)}
+@keyframes spin{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.center{text-align:center}
+.tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--sun);color:#3a2a00;font-weight:900;border-radius:99px;padding:4px 14px;font-size:14px}
+.tag.alt{background:var(--purple);color:#fff}
+.ladder{display:flex;justify-content:center;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+.ladder span{font-size:13px;font-weight:900;border-radius:10px;padding:5px 10px;background:var(--card);border:2px solid var(--line);color:var(--soft)}
+.ladder span.me{color:#fff;border-color:transparent}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:18px 0}
+.card h3{margin:0 0 12px;font-size:19px;font-weight:900}
+.row{margin:0 0 12px}
+.row .lab{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px;margin-bottom:5px}
+.row .lab span:last-child{color:var(--soft);white-space:nowrap}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width .9s cubic-bezier(.3,1.2,.5,1)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair div{border-radius:16px;padding:14px;font-weight:700;font-size:15px;line-height:1.4}
+.pair b{display:block;font-size:13px;font-weight:900;margin-bottom:4px}
+.good{background:var(--mint-bg)}.good b{color:var(--mint)}
+.grow{background:var(--sel)}.grow b{color:var(--coral)}
+@media(max-width:480px){.pair{grid-template-columns:minmax(0,1fr)}}
+.cta{background:#14213d;color:#fff;border-radius:22px;padding:22px;margin:20px 0}
+.cta.school{background:#14213d}
+.cta .big{background:#d4a24c;color:#14213d;box-shadow:0 5px 0 #a87b2c}
+.cta .big:active{box-shadow:0 1px 0 #a87b2c}
+.cta h3{margin:0 0 8px;font-size:22px;font-weight:900;line-height:1.2}
+.cta p{margin:0 0 16px;color:#dfe3f5}
+.cta .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+</style>
+<section class="screen" id="s-end">
+  <div class="medal" id="medal"></div>
+  <div class="tags"><span class="tag" id="r-xp"></span><span class="tag alt" id="r-best" hidden>New best!</span></div>
+  <h2 class="center" id="r-title"></h2>
+  <p class="lead center" id="r-msg"></p>
+  <div class="ladder" id="ladder"></div>
+  <div class="card"><h3>Your 6 skills</h3><div id="r-bars"></div></div>
+  <div class="pair" id="r-pair"></div>
+  <div class="cta" id="cta"></div>
+  <button class="ghost" id="share"></button>
+  <button class="ghost" id="again">Play again and beat your score</button>
+  <button class="ghost" id="switch">Back to the arenas</button>
+  <p class="small" id="copied" aria-live="polite"></p>
+</section>
+</main>
+
+<style>
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom));transition:background .2s}
+.foot.hide{display:none}
+.foot.ok{background:var(--mint-bg);border-color:transparent}
+.fb{display:none;margin:0 0 12px}
+.foot.ok .fb{display:block;animation:pop .3s ease}
+.fb strong{display:block;font-size:22px;font-weight:900;color:var(--mint)}
+.fb span{font-weight:700;font-size:16px}
+.foot.ok .big{background:var(--mint);box-shadow:0 5px 0 #168a60}
+.plus{position:fixed;right:24px;top:56px;z-index:30;font-weight:900;color:var(--sun);font-size:22px;animation:up 1.1s ease forwards;pointer-events:none;text-shadow:0 1px 0 #b58300}
+@keyframes up{to{transform:translateY(-30px);opacity:0}}
+</style>
+<div class="foot hide" id="foot"><div class="wrap">
+  <div class="fb" id="fb"><strong id="fb-h"></strong><span id="fb-t"></span></div>
+  <button class="big" id="check" disabled>Check</button>
+</div></div>
+
+<script>
+{
+/* ---- Links: change these if the addresses are different ---- */
+const CPD_URL = "/book/?test=communication";
+const LEVEL_URL = "https://telw-level.manutelw.workers.dev/";
+const SCHOOL_URL = "/classes-9-12/";
+const WHATSAPP = "919717116831";
+
+const TIME = 15;      /* seconds for the speed bonus */
+const BASE = 10, FAST = 5;
+
+const PATHS = {
+ school: {
+  rounds: [
+   {skill:"Getting to the point", av:"Sir", who:"Your teacher", say:"So, what is your project about?",
+    o:["I talk about the different things that happened in the project.", "I start with how the project began, then come to the topic.", "I name the topic, then talk about the background of it.", "I name the topic first, then explain what it covers.", "I name the topic in one line, then say why it matters."],
+    tip:"Say your answer in the first line. Then explain."},
+   {skill:"Giving real examples", av:"Ma'am", who:"Your teacher", say:"You say you're a good team player. Can you give an example?",
+    o:["I tell them I get along well with everyone in class.", "I talk about a project that our whole group did together.", "I talk about a group project and one thing I did there.", "I describe a group project and the different things I did.", "I describe what I did in a project and what changed after."],
+    tip:"Say what YOU did, and what happened because of it."},
+   {skill:"Explaining why", av:"Sir", who:"Your teacher", say:"Why did you pick this topic?",
+    o:["I tell them what the topic is about and what it covers.", "I tell them it was the topic I liked the most.", "I give them one reason why I chose this topic.", "I give my reasons for choosing it and explain each one.", "I give my reasons and compare it with other topics."],
+    tip:"After you say what you did, add \"because…\"."},
+   {skill:"Finishing your answer", av:"Judge", who:"Science fair judge", say:"Nice. And what did you learn from it?",
+    o:["I tell them I'm not sure what I learnt from it.", "I tell them it was a fun project and I enjoyed it.", "I tell them how the project turned out in the end.", "I say how it turned out and one thing I learnt.", "I say what I learnt and what I'd do differently."],
+    tip:"End your story with what happened and what you learnt."},
+   {skill:"Listening and adding", av:"Team", who:"Your group-project partner", say:"I think we should make a video, not a poster.",
+    o:["I explain my own idea again so the group can hear it.", "I bring up a different point that is on my mind.", "I tell them whether I agree or disagree with the video.", "I add an idea of my own to make the video work.", "I look at both ideas and suggest how we can decide."],
+    tip:"Start with \"Good idea, and we could also…\"."},
+   {skill:"Staying calm", av:"Hey!", who:"A classmate cuts in", say:"Wait, that's not right!",
+    o:["I stop talking and wait for them to say more.", "I pause and try to find the place where I was.", "I keep going with my point, and I feel nervous.", "I answer them first, then go back to my point.", "I ask to finish my point first, then answer them."],
+    tip:"Say \"Let me just finish\", then finish your point."}
+  ],
+  ranks: [[4.5,"Diamond Speaker","Wow! You speak like a pro. Most adults can't do this!"],[3.75,"Gold Speaker","Great speaking! A few skills will take you to Diamond."],[3,"Silver Speaker","Good start! You can climb fast with a bit of practice."],[0,"Bronze Speaker","Every champion starts at Bronze. These skills can be learnt, and you can level up fast."]],
+  cta: '<h3>Want to level up for real?</h3><p>Show this result to your parents. At TELW, students in Classes 9–12 learn to speak clearly, think on their feet and present with confidence.</p><a class="big" id="c1" >For parents: see the Classes 9–12 programme</a><a class="ghost" id="c2" target="_blank" rel="noopener">Parents can WhatsApp a question</a>',
+  share: "Challenge a friend",
+  shareText: (rank, xp) => "I just got " + rank + " with " + xp + " XP in the TELW Speaking Challenge. Can you beat me?"
+ },
+ pro: {
+  rounds: [
+   {skill:"Getting to the point", av:"HR", who:"Interviewer", say:"So, tell me about yourself.",
+    o:["I talk about the different parts of my life so far.", "I start with my school years and work my way forward.", "I say who I am, then talk about my background.", "I say who I am, then explain my work experience.", "I say who I am and what I'm good at, then explain."],
+    tip:"Say your answer in the first sentence. Then explain."},
+   {skill:"Giving real examples", av:"HR", who:"Interviewer", say:"Give me an example of a problem you solved.",
+    o:["I describe the kind of person I am when I'm at work.", "I describe a problem that our team solved together.", "I describe a problem and one thing I did about it.", "I describe a problem and the steps I took to solve it.", "I describe the problem, my steps and the measured result."],
+    tip:"Say what YOU did, and what changed because of it."},
+   {skill:"Explaining why", av:"Boss", who:"Your manager", say:"Why did you choose this plan?",
+    o:["I explain what the plan is and how it will work.", "I tell them it was the plan the situation needed.", "I give them one reason why I chose this plan.", "I give my reasons for choosing it and explain each one.", "I compare it with the other options and their risks."],
+    tip:"After you say what you did, add \"because…\"."},
+   {skill:"Finishing your answer", av:"HR", who:"Interviewer", say:"Okay. And what did you learn from that?",
+    o:["I tell them I'm not sure what I learnt from it.", "I tell them it went well and the team was happy.", "I tell them how the situation turned out in the end.", "I say how it turned out and one thing I learnt.", "I say what I learnt and how I work differently now."],
+    tip:"End every story with what happened and what you learnt."},
+   {skill:"Listening and adding", av:"Team", who:"A colleague", say:"I think we should launch next month, not next week.",
+    o:["I explain my own plan again so the team can hear it.", "I raise a different point that is on my mind.", "I tell them whether I agree or disagree with the date.", "I add a point of my own to support their idea.", "I compare both dates and suggest how we can decide."],
+    tip:"Start with \"Adding to your point…\" and give one new idea."},
+   {skill:"Staying calm", av:"Hey!", who:"Someone cuts in", say:"Sorry, can I just stop you there?",
+    o:["I stop talking and wait for them to say more.", "I pause and try to find the place where I was.", "I keep going with my point, and I feel uncomfortable.", "I answer them first, then go back to my point.", "I ask to finish my point first, then answer them."],
+    tip:"Say \"Let me just finish this point\", then finish it."}
+  ],
+  ranks: [[4.5,"Diamond Speaker","You speak really well. The real test will show if others hear you the same way."],[3.75,"Gold Speaker","You speak well in most situations. A few skills can make you even stronger."],[3,"Silver Speaker","You get by, but you're not making the impact you could. These skills can be learnt."],[0,"Bronze Speaker","These skills can be learnt, and you can get better fast. Everyone starts somewhere."]],
+  cta: '<h3>Is that how others hear you?</h3><p>It\'s hard to judge yourself. In the TELW Communication Performance Diagnostic, you answer real questions out loud. You get a score for each skill and a report that shows what to work on next.</p><a class="big" id="c1" >Take the real test · ₹999</a><a class="ghost" id="c2" target="_blank" rel="noopener">Want to know your English level? Try TELW Level · ₹499</a>',
+  share: "Copy my result",
+  shareText: (rank, xp, sc, R) => "I got " + rank + " (" + xp + " XP) in the TELW Speaking Challenge. " + R.map((r,n) => r.skill + ": " + sc[n] + "/5").join(", ") + ". Try it yourself!"
+ }
+};
+const HEAD = ["Locked in!","Got it!","Noted!","Saved!","Done!"];
+const RANKCOL = {"Diamond Speaker":"#4fc3ff","Gold Speaker":"#ffc93c","Silver Speaker":"#b9c3d6","Bronze Speaker":"#d98a4e"};
+const COL = ["#ff5a4e","#ff8a4e","#ffc93c","#4fd29f","#22b07d"];
+
+const $ = id => document.getElementById(id);
+let path = "pro", P = PATHS.pro, i = 0, pick = null, scores = [], xp = 0, combo = 0, checked = false, t0 = 0, raf = 0;
+
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+function showBest(){
+  const s = store("telw-sc-best-school"), p = store("telw-sc-best-pro");
+  const parts = [];
+  if (s) parts.push("School best: " + s + " XP");
+  if (p) parts.push("College & work best: " + p + " XP");
+  $("best").textContent = parts.join("  ·  ");
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  $("foot").classList.toggle("hide", id !== "s-q");
+  window.scrollTo({top:0});
+}
+function setBar(n){
+  $("bar").style.width = (n / 6 * 100) + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", n);
+}
+function shuffle(a){ for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];} return a; }
+function tick(){
+  const left = Math.max(0, 1 - (performance.now() - t0) / (TIME * 1000));
+  $("clock").style.transform = "scaleX(" + left + ")";
+  $("clock").style.background = left > .35 ? "var(--sun)" : "var(--coral)";
+  if (left > 0 && !checked) raf = requestAnimationFrame(tick);
+}
+function ask(){
+  const r = P.rounds[i];
+  pick = null; checked = false;
+  $("s-q").classList.toggle("school", path === "school");
+  $("q-round").textContent = "Round " + (i + 1) + " of 6";
+  $("combo").textContent = combo >= 2 ? "Speed streak x" + combo : "";
+  $("q-skill").textContent = r.skill;
+  $("q-who").textContent = r.av;
+  $("q-say").innerHTML = "<small></small>";
+  $("q-say").firstChild.textContent = r.who;
+  $("q-say").append(r.say);
+  const order = shuffle([0,1,2,3,4]);
+  $("q-opts").innerHTML = order.map((v,n) =>
+    '<li><button class="opt" aria-pressed="false" data-v="' + v + '"><span class="k">' + (n+1) + '</span><span></span></button></li>').join("");
+  $("q-opts").querySelectorAll(".opt").forEach(b => { b.lastChild.textContent = r.o[+b.dataset.v]; });
+  $("foot").className = "foot";
+  $("check").textContent = "Check";
+  $("check").disabled = true;
+  show("s-q");
+  cancelAnimationFrame(raf); t0 = performance.now(); tick();
+}
+function choose(btn){
+  if (checked) return;
+  $("q-opts").querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", b === btn));
+  pick = +btn.dataset.v;
+  $("check").disabled = false;
+}
+function plus(t){
+  const p = document.createElement("div"); p.className = "plus"; p.textContent = t;
+  document.body.append(p); setTimeout(() => p.remove(), 1100);
+}
+function check(){
+  if (pick === null) return;
+  if (!checked){
+    checked = true;
+    cancelAnimationFrame(raf);
+    const fast = (performance.now() - t0) < TIME * 1000;
+    combo = fast ? combo + 1 : 0;
+    const gain = BASE + (fast ? FAST : 0);
+    scores[i] = pick + 1;
+    xp += gain;
+    $("xp").textContent = xp;
+    plus("+" + gain + " XP" + (fast ? " · speed bonus" : ""));
+    setBar(i + 1);
+    $("fb-h").textContent = HEAD[i % HEAD.length];
+    $("fb-t").textContent = i < 5 ? "Next up: " + P.rounds[i + 1].skill : "That was the last round. Let's see your rank!";
+    $("foot").className = "foot ok";
+    $("check").textContent = i === 5 ? "See my rank" : "Next round";
+    return;
+  }
+  i++;
+  if (i < 6) ask(); else finish();
+}
+function medal(c){
+  return '<svg viewBox="0 0 170 170" aria-hidden="true"><path d="M58 92L38 160l25-12 14 22 18-62z" fill="#16285a"/><path d="M112 92l20 68-25-12-14 22-18-62z" fill="#26407f"/>' +
+    '<circle cx="85" cy="74" r="62" fill="' + c + '"/><circle cx="85" cy="74" r="50" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>' +
+    '<path d="M85 40l10 21 23 2-17 15 5 23-21-12-21 12 5-23-17-15 23-2z" fill="#fff"/></svg>';
+}
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div"); box.className = "confetti";
+  const cs = ["#ff5a4e","#ffc93c","#22b07d","#4f8cff","#7b5cff"];
+  box.innerHTML = Array.from({length:60}, () =>
+    '<i style="left:' + (Math.random()*100) + '%;background:' + cs[Math.floor(Math.random()*cs.length)] +
+    ';animation-delay:' + (Math.random()*0.8).toFixed(2) + 's;animation-duration:' + (1.8 + Math.random()*1.4).toFixed(2) + 's"></i>').join("");
+  document.body.append(box); setTimeout(() => box.remove(), 4000);
+}
+function finish(){
+  const avg = scores.reduce((a,b) => a + b, 0) / 6;
+  const rank = P.ranks.find(b => avg >= b[0]);
+  const key = "telw-sc-best-" + path;
+  const prev = +(store(key) || 0);
+  $("r-best").hidden = !(xp > prev && prev > 0);
+  if (xp > prev) store(key, String(xp));
+  $("medal").innerHTML = medal(RANKCOL[rank[1]]);
+  $("r-xp").textContent = xp + " XP";
+  $("r-title").textContent = "You're a " + rank[1] + "!";
+  $("r-msg").textContent = rank[2];
+  $("ladder").innerHTML = ["Bronze","Silver","Gold","Diamond"].map(n => {
+    const me = rank[1].startsWith(n);
+    return '<span class="' + (me ? "me" : "") + '"' + (me ? ' style="background:' + RANKCOL[n + " Speaker"] + ';color:#14203d"' : "") + '>' + n + '</span>';
+  }).join("");
+  $("r-bars").innerHTML = P.rounds.map((r,n) =>
+    '<div class="row"><div class="lab"><span></span><span>' + scores[n] + ' / 5</span></div><div class="meter"><i data-w="' + (scores[n]*20) + '" style="background:' + COL[scores[n]-1] + '"></i></div></div>').join("");
+  $("r-bars").querySelectorAll(".lab span:first-child").forEach((s,n) => { s.textContent = P.rounds[n].skill; });
+  const max = Math.max(...scores), min = Math.min(...scores);
+  const best = scores.indexOf(max), low = scores.indexOf(min);
+  $("r-pair").innerHTML = '<div class="good"><b>Your strongest skill</b><span></span></div><div class="grow"><b>Work on this next</b><span></span></div>';
+  const sp = $("r-pair").querySelectorAll("span");
+  sp[0].textContent = P.rounds[best].skill;
+  sp[1].textContent = max === min ? "Your skills are even. Keep practising all six." : P.rounds[low].skill + ". " + P.rounds[low].tip;
+  $("cta").className = "cta" + (path === "school" ? " school" : "");
+  $("cta").innerHTML = P.cta;
+  if (path === "school"){
+    $("c1").href = SCHOOL_URL;
+    $("c2").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hello TELW, I have a question about the school speaking programme.");
+  } else {
+    $("c1").href = CPD_URL;
+    $("c2").href = LEVEL_URL;
+  }
+  $("share").textContent = P.share;
+  $("copied").textContent = "";
+  show("s-end");
+  setTimeout(() => { $("r-bars").querySelectorAll(".meter i").forEach(m => { m.style.width = m.dataset.w + "%"; }); }, 150);
+  confetti();
+}
+function start(p){
+  path = p; P = PATHS[p];
+  i = 0; scores = []; xp = 0; combo = 0;
+  $("xp").textContent = "0"; setBar(0);
+  ask();
+}
+
+document.querySelectorAll(".path").forEach(b => b.addEventListener("click", () => start(b.dataset.path)));
+$("again").addEventListener("click", () => start(path));
+$("switch").addEventListener("click", () => { cancelAnimationFrame(raf); xp = 0; $("xp").textContent = "0"; setBar(0); showBest(); show("s-start"); });
+$("q-opts").addEventListener("click", e => { const b = e.target.closest(".opt"); if (b) choose(b); });
+$("check").addEventListener("click", check);
+$("share").addEventListener("click", async () => {
+  const rank = $("r-title").textContent.replace("You're a ", "").replace("!", "");
+  const t = P.shareText(rank, xp, scores, P.rounds);
+  try { await navigator.clipboard.writeText(t); $("copied").textContent = "Copied! Paste it anywhere you like."; }
+  catch(e){ $("copied").textContent = t; }
+});
+document.addEventListener("keydown", e => {
+  if (!$("s-q").classList.contains("on")) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 5){ const b = $("q-opts").querySelectorAll(".opt")[n-1]; if (b) choose(b); }
+  if (e.key === "Enter" && !$("check").disabled && document.activeElement.tagName !== "BUTTON"){ e.preventDefault(); check(); }
+});
+showBest();
+}
+</script>
+</body>
+</html>
