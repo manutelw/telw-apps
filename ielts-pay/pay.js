@@ -14,7 +14,7 @@
     $('pickedPrice').textContent = card.querySelector('.price').textContent;
     $('pickedText').textContent = card.querySelector('span.muted').textContent;
     $('picked').hidden = false; $('choices').hidden = true;
-    document.querySelector('h1').textContent = 'Book and pay';
+    document.querySelector('h1').textContent = chosen === 'communication' ? 'How good a speaker are you?' : 'Where do you stand for IELTS?';
     document.querySelector('.lede').hidden = true;
     $('pickedChange').addEventListener('click', event => { event.preventDefault(); $('picked').hidden = true; $('choices').hidden = false; $('choices').scrollIntoView({behavior: 'smooth'}); });
   }
@@ -24,7 +24,7 @@
     const comm = document.querySelector('input[name=product]:checked')?.value === 'communication';
     $('howComm').hidden = !comm; $('howIelts').hidden = comm;
     const price = document.querySelector('input[name=product]:checked')?.closest('label').querySelector('.price')?.textContent;
-    if (price) $('payButton').textContent = 'Pay ' + price + ' securely';
+    if (price) $('payButton').textContent = 'Book now · ' + price;
   }
   document.querySelectorAll('input[name=product]').forEach(input => input.addEventListener('change', showHow));
   showHow();
