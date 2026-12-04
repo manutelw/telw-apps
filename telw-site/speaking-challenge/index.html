@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speaking Challenge · TELW</title>
-<meta name="description" content="A free 2-minute game. Pick your arena, play 6 rounds and see how well you speak at school, college or work.">
+<meta name="description" content="A free 2-minute game. Answer 6 quick questions and see how well you speak at school, college or work.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@ h2{font-size:clamp(24px,5vw,30px);line-height:1.15;font-weight:900;margin:6px 0 
 
 <section class="screen on" id="s-start">
   <h1>The Speaking Challenge</h1>
-  <p class="lead">6 rounds. A clock. Points for every answer and bonus points for speed. How high can you rank? First, pick your arena.</p>
+  <p class="lead">Answer 6 quick questions about how you speak. Answer fast to get extra points. First, choose one:</p>
   <div class="vs">
     <button class="path s" data-path="school">
       <em>Classes 9–12</em>
@@ -179,8 +179,8 @@ h2{font-size:clamp(24px,5vw,30px);line-height:1.15;font-weight:900;margin:6px 0 
   <div class="pair" id="r-pair"></div>
   <div class="cta" id="cta"></div>
   <button class="ghost" id="share"></button>
-  <button class="ghost" id="again">Play again and beat your score</button>
-  <button class="ghost" id="switch">Back to the arenas</button>
+  <button class="ghost" id="again">Play again. Can you get more points?</button>
+  <button class="ghost" id="switch">Go back to the start</button>
   <p class="small" id="copied" aria-live="polite"></p>
 </section>
 </main>
@@ -235,7 +235,7 @@ const PATHS = {
     o:["I stop talking and wait for them to say more.", "I pause and try to find the place where I was.", "I keep going with my point, and I feel nervous.", "I answer them first, then go back to my point.", "I ask to finish my point first, then answer them."],
     tip:"Say \"Let me just finish\", then finish your point."}
   ],
-  ranks: [[4.5,"Diamond Speaker","Wow! You speak like a pro. Most adults can't do this!"],[3.75,"Gold Speaker","Great speaking! A few skills will take you to Diamond."],[3,"Silver Speaker","Good start! You can climb fast with a bit of practice."],[0,"Bronze Speaker","Every champion starts at Bronze. These skills can be learnt, and you can level up fast."]],
+  ranks: [[4.5,"Diamond Speaker","Wow! You speak like a pro. Most adults can't do this!"],[3.75,"Gold Speaker","Great speaking! A few skills will take you to Diamond."],[3,"Silver Speaker","Good start! You can climb fast with a bit of practice."],[0,"Bronze Speaker","Every champion starts at Bronze. You can learn these skills and get better fast."]],
   cta: '<h3>Want to level up for real?</h3><p>Show this result to your parents. At TELW, students in Classes 9–12 learn to speak clearly, think on their feet and present with confidence.</p><a class="big" id="c1" >For parents: see the Classes 9–12 programme</a><a class="ghost" id="c2" target="_blank" rel="noopener">Parents can WhatsApp a question</a>',
   share: "Challenge a friend",
   shareText: (rank, xp) => "I just got " + rank + " with " + xp + " XP in the TELW Speaking Challenge. Can you beat me?"
@@ -261,13 +261,13 @@ const PATHS = {
     o:["I stop talking and wait for them to say more.", "I pause and try to find the place where I was.", "I keep going with my point, and I feel uncomfortable.", "I answer them first, then go back to my point.", "I ask to finish my point first, then answer them."],
     tip:"Say \"Let me just finish this point\", then finish it."}
   ],
-  ranks: [[4.5,"Diamond Speaker","You speak really well. The real test will show if others hear you the same way."],[3.75,"Gold Speaker","You speak well in most situations. A few skills can make you even stronger."],[3,"Silver Speaker","You get by, but you're not making the impact you could. These skills can be learnt."],[0,"Bronze Speaker","These skills can be learnt, and you can get better fast. Everyone starts somewhere."]],
+  ranks: [[4.5,"Diamond Speaker","You speak really well. The real test will show if others hear you the same way."],[3.75,"Gold Speaker","You speak well in most situations. A few skills can make you even stronger."],[3,"Silver Speaker","You speak OK, but you can do better. You can learn these skills."],[0,"Bronze Speaker","You can learn these skills and get better fast. Everyone starts somewhere."]],
   cta: '<h3>Is that how others hear you?</h3><p>It\'s hard to judge yourself. In the TELW Communication Performance Diagnostic, you answer real questions out loud. You get a score for each skill and a report that shows what to work on next.</p><a class="big" id="c1" >Take the real test · ₹999</a><a class="ghost" id="c2" target="_blank" rel="noopener">Want to know your English level? Try TELW Level · ₹499</a>',
   share: "Copy my result",
   shareText: (rank, xp, sc, R) => "I got " + rank + " (" + xp + " XP) in the TELW Speaking Challenge. " + R.map((r,n) => r.skill + ": " + sc[n] + "/5").join(", ") + ". Try it yourself!"
  }
 };
-const HEAD = ["Locked in!","Got it!","Noted!","Saved!","Done!"];
+const HEAD = ["Got it!","OK!","Done!","Saved!","Next!"];
 const RANKCOL = {"Diamond Speaker":"#4fc3ff","Gold Speaker":"#ffc93c","Silver Speaker":"#b9c3d6","Bronze Speaker":"#d98a4e"};
 const COL = ["#ff5a4e","#ff8a4e","#ffc93c","#4fd29f","#22b07d"];
 
@@ -303,7 +303,7 @@ function ask(){
   pick = null; checked = false;
   $("s-q").classList.toggle("school", path === "school");
   $("q-round").textContent = "Round " + (i + 1) + " of 6";
-  $("combo").textContent = combo >= 2 ? "Speed streak x" + combo : "";
+  $("combo").textContent = combo >= 2 ? combo + " fast answers in a row" : "";
   $("q-skill").textContent = r.skill;
   $("q-who").textContent = r.av;
   $("q-say").innerHTML = "<small></small>";
@@ -340,7 +340,7 @@ function check(){
     scores[i] = pick + 1;
     xp += gain;
     $("xp").textContent = xp;
-    plus("+" + gain + " XP" + (fast ? " · speed bonus" : ""));
+    plus("+" + gain + " XP" + (fast ? " · fast answer" : ""));
     setBar(i + 1);
     $("fb-h").textContent = HEAD[i % HEAD.length];
     $("fb-t").textContent = i < 5 ? "Next up: " + P.rounds[i + 1].skill : "That was the last round. Let's see your rank!";
