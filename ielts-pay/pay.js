@@ -23,6 +23,8 @@
   function showHow() {
     const comm = document.querySelector('input[name=product]:checked')?.value === 'communication';
     $('howComm').hidden = !comm; $('howIelts').hidden = comm;
+    const price = document.querySelector('input[name=product]:checked')?.closest('label').querySelector('.price')?.textContent;
+    if (price) $('payButton').textContent = 'Pay ' + price + ' securely';
   }
   document.querySelectorAll('input[name=product]').forEach(input => input.addEventListener('change', showHow));
   showHow();
