@@ -4,7 +4,8 @@ import {handleLearnerPortal} from './workers/ielts/learner-portal.mjs';
 import {handlePayments} from './workers/ielts/payments.mjs';
 import clarion from './worker-oracy.js';
 import {onRequestPost as narrateAudioStudio} from './functions/oracy/audio-studio-narrator.js';
-import base,{TELW_PUBLIC_SLUGS} from './worker.js';
+import base from './worker.js';
+import {TELW_PUBLIC_SLUGS} from './worker.js';
 import {onRequestPost as evaluatePiPractice} from './functions/api/pi-practice/evaluate.js';
 import {onRequestPost as coachPiStudio} from './functions/api/pi-studio/coach.js';
 
