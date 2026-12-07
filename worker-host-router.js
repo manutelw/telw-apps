@@ -4,13 +4,13 @@ import {handleLearnerPortal} from './workers/ielts/learner-portal.mjs';
 import {handlePayments} from './workers/ielts/payments.mjs';
 import clarion from './worker-oracy.js';
 import {onRequestPost as narrateAudioStudio} from './functions/oracy/audio-studio-narrator.js';
-import base from './worker.js';
+import base,{TELW_PUBLIC_SLUGS} from './worker.js';
 import {onRequestPost as evaluatePiPractice} from './functions/api/pi-practice/evaluate.js';
 import {onRequestPost as coachPiStudio} from './functions/api/pi-studio/coach.js';
 
 // TELW header bar on the ClarionPrep pages that manuvikraman.com links to, so visitors feel they are still on TELW.
 const TELW_BAR_PATHS=new Set(['/','/index.html','/account','/account/','/account/index.html','/ascent/institution.html','/ascent/institution']);
-const TELW_BAR_HTML='<div class="telwbar" role="banner"><div class="telwbar-in"><a class="telwbar-brand" href="https://manuvikraman.com/"><img src="https://manuvikraman.com/telw-logo.png" alt="" width="34" height="34"><span><b>TELW</b><small>ClarionPrep is TELW&#8217;s practice platform</small></span></a><nav class="telwbar-nav" aria-label="TELW"><a href="https://manuvikraman.com/#programmes">Programmes</a><a href="https://manuvikraman.com/ielts/">IELTS</a><a href="https://manuvikraman.com/trainer-profile/">Trainer</a><a href="https://manuvikraman.com/#contact">Contact</a></nav><a class="telwbar-back" href="https://manuvikraman.com/">&#8592; Back to TELW</a></div></div>';
+const TELW_BAR_HTML='<div class="telwbar" role="banner"><div class="telwbar-in"><a class="telwbar-brand" href="https://telwenglish.com/"><img src="https://manuvikraman.com/telw-logo.png" alt="" width="34" height="34"><span><b>TELW</b><small>ClarionPrep is TELW&#8217;s practice platform</small></span></a><nav class="telwbar-nav" aria-label="TELW"><a href="https://telwenglish.com/#programmes">Programmes</a><a href="https://manuvikraman.com/ielts/">IELTS</a><a href="https://telwenglish.com/trainer-profile/">Trainer</a><a href="https://telwenglish.com/#contact">Contact</a></nav><a class="telwbar-back" href="https://telwenglish.com/">&#8592; Back to TELW</a></div></div>';
 const TELW_BAR_CSS='<style id="telwbar-css">.telwbar{background:#f5f4f0;border-bottom:3px solid #c9953a;font-family:Arial,Helvetica,sans-serif;position:relative;z-index:50}.telwbar-in{max-width:1180px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:22px}.telwbar a{text-decoration:none;color:#13233f}.telwbar-brand{display:flex;align-items:center;gap:10px}.telwbar-brand img{width:34px;height:34px;border-radius:50%;background:#fff}.telwbar-brand b{display:block;font:700 18px Georgia,serif;letter-spacing:.02em}.telwbar-brand small{display:block;font-size:12px;color:#5b6676}.telwbar-nav{display:flex;gap:18px;margin-left:auto;font-size:14px}.telwbar-nav a:hover{text-decoration:underline}.telwbar-back{border:1px solid #13233f;border-radius:6px;padding:7px 12px;font-size:14px;font-weight:700;white-space:nowrap}.telwbar-back:hover{background:#13233f;color:#fff!important}@media(max-width:760px){.telwbar-nav{display:none}.telwbar-back{margin-left:auto}.telwbar-brand small{display:none}}</style>';
 async function withTelwBar(request,response){
   const url=new URL(request.url);
@@ -78,6 +78,11 @@ export default {
       return evaluatePiPractice({request,env});
     }
     if(host==='manuvikraman.com' || host==='www.manuvikraman.com'){
+      // The public TELW pages now live on telwenglish.com; send visitors and search engines there.
+      const slug=url.pathname.replace(/^\/+|\/+$/g,'');
+      if(host==='manuvikraman.com'&&(request.method==='GET'||request.method==='HEAD')&&(url.pathname==='/'||url.pathname==='/index.html'||TELW_PUBLIC_SLUGS.has(slug))){
+        return new Response(null,{status:301,headers:{location:'https://telwenglish.com'+(url.pathname==='/index.html'?'/':url.pathname)+url.search,'cache-control':'no-store'}});
+      }
       return base.fetch(request,env);
     }
     if(TELW_BAR_PATHS.has(url.pathname))return withTelwBar(request,await clarion.fetch(request,env));

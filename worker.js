@@ -24,12 +24,14 @@ Disallow: /ielts/listening/
 Disallow: /ielts/writing/
 Disallow: /ielts/pay/
 Disallow: /ielts/trainer/
-Sitemap: https://manuvikraman.com/sitemap.xml
+Sitemap: https://telwenglish.com/sitemap.xml
 `;
+// Public TELW pages that move to telwenglish.com (the IELTS page stays on manuvikraman.com with its tests and payments).
+export const TELW_PUBLIC_SLUGS=new Set([...TELW_PROGRAMMES,...TELW_CORE,'contact'].filter(s=>s!=='ielts'));
 function telwSitemap(){
   const pages=['',...TELW_PROGRAMMES,...TELW_CORE,'contact'];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    +pages.map(slug=>`  <url><loc>https://manuvikraman.com/${slug?slug+'/':''}</loc></url>`).join('\n')
+    +pages.map(slug=>`  <url><loc>https://${slug==='ielts'?'manuvikraman.com':'telwenglish.com'}/${slug?slug+'/':''}</loc></url>`).join('\n')
     +'\n</urlset>\n';
 }
 
