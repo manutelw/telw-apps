@@ -28,6 +28,24 @@ export default {
     const url=new URL(request.url);
     const host=url.hostname;
     if(url.pathname.startsWith('/workers/ielts/'))return new Response('Not found',{status:404});
+    // telwenglish.com: TELW's new main address. It shows the same public pages as manuvikraman.com.
+    // Tests, payments, the team area and anything else not a public page still open on manuvikraman.com.
+    if(host==='www.telwenglish.com')return new Response(null,{status:308,headers:{location:'https://telwenglish.com'+url.pathname+url.search,'cache-control':'no-store'}});
+    if(host==='telwenglish.com'){
+      const p=url.pathname;
+      const appPath=/^\/(ielts|diagnostic|team|book|pay|buy|api|account|admin|workers)(\/|$)/.test(p);
+      if(!appPath&&(request.method==='GET'||request.method==='HEAD')){
+        const inner=new URL(request.url);inner.hostname='manuvikraman.com';
+        const res=await base.fetch(new Request(inner.toString(),request),env);
+        if(res.status!==404){
+          const loc=res.headers.get('location');
+          if(!loc||!loc.startsWith('https://manuvikraman.com'))return res;
+          const headers=new Headers(res.headers);headers.set('location',loc.replace('https://manuvikraman.com','https://telwenglish.com'));
+          return new Response(res.body,{status:res.status,headers});
+        }
+      }
+      return new Response(null,{status:302,headers:{location:'https://manuvikraman.com'+p+url.search,'cache-control':'no-store'}});
+    }
     // The Communication Performance Diagnostic is its own Worker (telw-performance), served at manuvikraman.com/diagnostic/.
     if((host==='manuvikraman.com'||host==='www.manuvikraman.com')&&(url.pathname==='/diagnostic'||url.pathname.startsWith('/diagnostic/'))){
       if(host==='www.manuvikraman.com'||url.pathname==='/diagnostic')return new Response(null,{status:308,headers:{location:'https://manuvikraman.com'+(url.pathname==='/diagnostic'?'/diagnostic/':url.pathname)+url.search}});
