@@ -81,7 +81,9 @@ export default {
     if(host==='manuvikraman.com' || host==='www.manuvikraman.com'){
       // The public TELW pages now live on telwenglish.com; send visitors and search engines there.
       const slug=url.pathname.replace(/^\/+|\/+$/g,'');
-      if(host==='manuvikraman.com'&&(request.method==='GET'||request.method==='HEAD')&&(url.pathname==='/'||url.pathname==='/index.html'||TELW_PUBLIC_SLUGS.has(slug))){
+      // Razorpay checks manuvikraman.com (its registered website): keep its homepage and policy pages loading here.
+      const RAZORPAY_KEEP=new Set(['','index.html','terms','privacy-policy','refund-policy','contact']);
+      if(host==='manuvikraman.com'&&(request.method==='GET'||request.method==='HEAD')&&!RAZORPAY_KEEP.has(slug)&&TELW_PUBLIC_SLUGS.has(slug)){
         return new Response(null,{status:301,headers:{location:'https://telwenglish.com'+(url.pathname==='/index.html'?'/':url.pathname)+url.search,'cache-control':'no-store'}});
       }
       return base.fetch(request,env);
