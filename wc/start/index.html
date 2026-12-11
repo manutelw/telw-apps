@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Start · Workplace Conversations Online · TELW</title>
+<link rel="stylesheet" href="/wc/wc.css?v=3">
+<style>
+.tabs{display:flex;gap:0;margin:18px 0 0;border-bottom:2px solid #e0e4e6}
+.tabs button{flex:1;background:none;border:0;padding:12px;font:bold 17px Arial,Helvetica,sans-serif;color:#5f6b7a;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button.on{color:#13233f;border-bottom-color:#e0b062}
+.form label{display:block;font-weight:bold;margin:16px 0 6px}
+.form input{width:100%;font:19px Arial,Helvetica,sans-serif;padding:13px 14px;border:2px solid #c7ced6;border-radius:8px;background:#fff}
+.form .btn{width:100%;margin-top:20px}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:8px;font-size:16px}
+.msg.err{background:#fbecea;color:#8a2c1c}.msg.ok{background:#e9f5ee;color:#1f5a37}
+.note{background:#fff8e6;border:1px solid #ecd9a6;border-radius:8px;padding:12px 14px;font-size:15px;margin-top:20px}
+.code{letter-spacing:8px;text-align:center;font-size:26px!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://telwenglish.com/students/"><img src="/wc/img/logo.png" alt=""><span><b>TELW</b><small>Workplace Conversations Online</small></span></a>
+</header>
+<main>
+  <h1>Start your practice</h1>
+  <div class="tabs" role="tablist"><button type="button" class="on" data-tab="join">Join</button><button type="button" data-tab="back">I have joined before</button></div>
+
+  <form class="form" id="f1" autocomplete="on">
+    <div id="joinFields">
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
+      <label for="mobile">Your mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210">
+    </div>
+    <label for="email">Your email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required>
+    <div id="ts" style="margin-top:16px"></div>
+    <button class="btn gold" id="send" type="submit">Send me a code</button>
+  </form>
+
+  <form class="form hidden" id="f2" autocomplete="off">
+    <p>We have sent a 6-digit code to <b id="sentTo"></b>. Check your inbox (and the spam folder).</p>
+    <label for="code">Type the code</label><input id="code" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <button class="btn gold" type="submit">Start</button>
+    <p><button type="button" class="btn line" id="again" style="width:100%">Send a new code</button></p>
+  </form>
+
+  <div id="msg"></div>
+  <div class="note"><b>One device only.</b> The course opens only on the device you first use. It will not open on any other phone or laptop.</div>
+  <p class="muted" style="font-size:15px;margin-top:18px">Need help? WhatsApp 97171 16831 (messages only).</p>
+</main>
+<script src="/wc/start/start.js?v=1"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
-// Workplace Conversations Online (WC) — test build, open only to a signed-in TELW administrator.
+// Workplace Conversations Online (WC). Learners sign up at /wc/start/ (see learners.mjs); the TELW administrator can open everything.
 // Pages and assets live in /wc/; the AI work happens here, with the Worker's OPENAI_API_KEY.
 import {UNIT1} from './unit1.mjs';
+import {auth,adminApi,learnerFor,deviceOf} from './learners.mjs';
 
 const ASCENT_URL='https://vtqatrhwfvzyodiftvkc.supabase.co';
 const ASCENT_KEY='sb_publishable_IJJ9AW79DhOsWlsPK_8pkg_q5Fh7643';
@@ -15,20 +16,42 @@ export async function handleWc(request,env){
   const host=url.hostname;
   if(host!=='clarionprep.com'&&host!=='www.clarionprep.com')return new Response('Not found',{status:404});
   if(p==='/wc')return Response.redirect(url.origin+'/wc/',302);
+  if(p==='/wc/start'||p==='/wc/admin')return Response.redirect(url.origin+p+'/',302);
+  // Open to everyone: the sign-up page, its script and styles, and the sign-up API.
+  const PUBLIC=new Set(['/wc/start/','/wc/start/start.js','/wc/wc.css','/wc/img/logo.png']);
+  if(p==='/wc/auth'){
+    if(request.method!=='POST')return json({error:'POST required'},405);
+    try{return await auth(request,env)}catch(e){return json({error:'Something went wrong. Please try again.',detail:String(e?.message||e).slice(0,200)},500)}
+  }
+  if(PUBLIC.has(p)){
+    const [,setDev]=deviceOf(request);
+    return asset(request,env,setDev);
+  }
   const token=readCookie(request.headers.get('cookie')||'','clarion_admin_session');
-  const ok=token?await validAdmin(token):false;
+  const admin=token?await validAdmin(token):false;
+  if(p==='/wc/admin/'||p==='/wc/admin-api'){
+    if(!admin)return p==='/wc/admin-api'?json({error:'Administrator only.'},401):new Response(gatePage(),{status:401,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
+    if(p==='/wc/admin-api')return adminApi(request,env);
+    return asset(request,env,null);
+  }
+  const ok=admin||Boolean(await learnerFor(request,env));
   if(!ok){
-    if(p==='/wc/api')return json({error:'Please sign in as the TELW administrator first.'},401);
-    return new Response(gatePage(),{status:401,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
+    if(p==='/wc/api')return json({error:'Please sign in again.'},401);
+    return Response.redirect(url.origin+'/wc/start/',302);
   }
   if(p==='/wc/api'){
     if(request.method!=='POST')return json({error:'POST required'},405);
     try{return await api(request,env)}catch(e){return json({error:'Something went wrong. Please try again.',detail:String(e?.message||e).slice(0,300)},500)}
   }
+  return asset(request,env,null);
+}
+
+async function asset(request,env,setCookie){
   const res=await env.ASSETS.fetch(request);
   const headers=new Headers(res.headers);
   headers.set('cache-control','no-store');
   headers.set('x-robots-tag','noindex, nofollow');
+  if(setCookie)headers.append('set-cookie',setCookie);
   return new Response(res.body,{status:res.status,headers});
 }
 
@@ -228,5 +251,5 @@ function json(body,status=200){return new Response(JSON.stringify(body),{status,
 function gatePage(){
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Workplace Conversations Online</title>
 <style>body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f7f4;color:#172a42}.box{max-width:460px;margin:12vh auto;padding:32px 26px;background:#fff;border:1px solid #e0e4e6;font-size:18px;line-height:1.6}h1{font-family:Georgia,serif;font-weight:normal;font-size:30px;margin:0 0 12px}a{display:inline-block;margin-top:16px;background:#e0b062;color:#13233f;padding:13px 22px;border-radius:4px;font-weight:bold;text-decoration:none}</style></head>
-<body><div class="box"><h1>Not open yet</h1><p>Workplace Conversations Online is being tested. Only the TELW administrator can open it for now.</p><a href="/ascent/admin-login.html">Administrator sign-in</a></div></body></html>`;
+<body><div class="box"><h1>Administrator only</h1><p>This page is for the TELW administrator.</p><a href="/ascent/admin-login.html">Administrator sign-in</a></div></body></html>`;
 }
