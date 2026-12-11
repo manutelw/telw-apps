@@ -156,7 +156,10 @@ Return strict JSON only:
   const lengthScore=secs>=q.min&&secs<=q.max?2:(secs>=q.min*0.75&&secs<=q.max*1.25?1:0);
   const focus=Math.max(0,Math.min(2,Math.round(Number(out.focus)||0)));
   // 10 marks: each part good 2 / weak 1 / missing 0, plus length and focus (each 0–2, halved together to 0–2).
-  const score=Math.min(10,partScore+Math.round((lengthScore+focus)/2));
+  let score=Math.min(10,partScore+Math.floor((lengthScore+focus)/2));
+  if(String(out.avoided||'').trim())score-=1; // anything from the "avoid" list costs a mark
+  if(Object.values(parts).every(x=>x.status!=='good'))score=Math.min(score,5); // no part fully done: 5 at most
+  score=Math.max(0,score);
   const lengthNote=secs<q.min*0.75?`Too short: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs>q.max*1.25?`Too long: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs<q.min?`A little short: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs>q.max?`A little long: ${secs} seconds. Aim for ${q.min}–${q.max}.`:`Good length: ${secs} seconds.`;
   const lengthTips=(Array.isArray(out.length_tip)?out.length_tip:[out.length_tip]).map(x=>String(x||'').trim()).filter(Boolean).slice(0,3).map(x=>x.slice(0,250));
   return json({attempt:no,you:said,seconds:secs,score,parts,lengthNote,lengthTips,plan,
