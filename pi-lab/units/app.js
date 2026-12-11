@@ -83,14 +83,23 @@ function partsHtml(parts,withQuotes){
     return `<div class="part ${ok?'ok':'no'}"><b>${withQuotes?(ok?'✓ ':'✗ '):''}${names[k]}</b> ${txt}</div>`}).join('')}</div>`;
 }
 function feedbackHtml(f){
+  const names={answer:'Answer',explain:'Explain',prove:'Prove',link:'Link'};
+  const icon={good:'✓',weak:'!',missing:'✗'},label={good:'Good',weak:'Needs more',missing:'Missing'};
+  const parts=Object.keys(names).map(k=>{
+    const p=f.parts[k]||{};const st=p.status||(p.done?'good':'missing');
+    return `<div class="part ${st==='good'?'ok':st==='weak'?'weak':'no'}"><b>${icon[st]} ${names[k]}</b> <span class="small">${label[st]}</span>
+      ${p.quote?`<div>“${esc(p.quote)}”</div>`:''}${p.note?`<div class="small">${esc(p.note)}</div>`:''}</div>`}).join('');
+  const plan=f.plan&&Object.values(f.plan).some(Boolean)?`<div class="guide"><p><b>Plan for your next try</b></p>${Object.keys(names).map(k=>f.plan[k]?`<p><b>${names[k]}:</b> ${esc(f.plan[k])}</p>`:'').join('')}</div>`:'';
+  const tips=(f.lengthTips||[]).length?`<ul>${f.lengthTips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'';
+  // Older saved tries (before this version) had fix/example instead of a plan.
+  const old=!f.plan&&(f.fix||f.example)?`${f.fix?`<p><b>Fix this next time:</b> ${esc(f.fix)}</p>`:''}${f.example?`<p><b>You could say:</b> “${esc(f.example)}”</p>`:''}`:'';
   return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><div class="eyebrow">Feedback on try ${f.attempt}</div><div class="score">${f.score}/10</div></div>
   <p class="small muted">What you said:</p><div class="you">${esc(f.you)}</div>
-  ${partsHtml(f.parts,true)}
-  <p><b>Length:</b> ${esc(f.lengthNote)}</p>
+  <div class="parts">${parts}</div>
+  <p><b>Length:</b> ${esc(f.lengthNote)}</p>${tips}
   ${f.avoided?`<p class="err">Avoid: ${esc(f.avoided)}</p>`:''}
   ${f.well?`<p><b>Good:</b> ${esc(f.well)}</p>`:''}
-  ${f.fix?`<p><b>Fix this next time:</b> ${esc(f.fix)}</p>`:''}
-  ${f.example?`<p><b>You could say:</b> “${esc(f.example)}”</p>`:''}
+  ${plan}${old}
   ${f.progress?`<p class="muted">${esc(f.progress)}</p>`:''}</div>`;
 }
 function modelBlock(id){
