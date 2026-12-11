@@ -177,13 +177,21 @@ async function transcribe(env,audio){
 }
 
 const VOICES=new Set(['marin','cedar','ash','coral','verse','sage','ballad']);
+const OLD_VOICE={marin:'nova',cedar:'onyx',ash:'echo',coral:'shimmer',verse:'fable',sage:'alloy',ballad:'fable'};
+let lastTtsError='';
 async function ttsBytes(env,text,voice,style){
   text=String(text||'').trim().slice(0,600);if(!text)return null;
   const v=VOICES.has(voice)?voice:'marin';
-  const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
-    body:JSON.stringify({model:'gpt-4o-mini-tts',voice:v,input:text,response_format:'mp3',instructions:style||'Speak warmly and naturally, at a relaxed pace. Read the whole text.'})});
-  if(!r.ok)return null;
-  return new Uint8Array(await r.arrayBuffer());
+  const tries=[
+    {model:'gpt-4o-mini-tts',voice:v,input:text,response_format:'mp3',instructions:style||'Speak warmly and naturally, at a relaxed pace. Read the whole text.'},
+    {model:'tts-1',voice:OLD_VOICE[v]||'nova',input:text,response_format:'mp3'}
+  ];
+  for(const body of tries){
+    const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok)return new Uint8Array(await r.arrayBuffer());
+    lastTtsError=body.model+' HTTP '+r.status+': '+(await r.text().catch(()=>'')).slice(0,200);
+  }
+  return null;
 }
 
 async function speech(env,origin,text,voice,style){
@@ -192,7 +200,7 @@ async function speech(env,origin,text,voice,style){
   const cache=globalThis.caches?.default;
   try{const hit=cache&&await cache.match(key);if(hit)return hit}catch{}
   const bytes=await ttsBytes(env,text,voice,style);
-  if(!bytes)return json({error:'The audio could not be made. Please try again.'},502);
+  if(!bytes)return json({error:'The audio could not be made. Please try again.',detail:lastTtsError},502);
   const res=new Response(bytes,{headers:{'content-type':'audio/mpeg','cache-control':'public, max-age=2592000'}});
   try{if(cache)await cache.put(key,res.clone())}catch{}
   return res;
