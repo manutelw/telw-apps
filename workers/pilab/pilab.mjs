@@ -151,7 +151,9 @@ async function modelAnswer(env,question,prof,guide){
 ${FRAMEWORK}
 ${guide?`For this question: ${guide}`:''}
 Rules:
-- Use ONLY facts from the candidate's resume and target job below. Never invent companies, numbers, awards or experiences. If the resume is missing or has no fact for a part, write that part in a general way and put a short note in "missing" telling the learner what fact from their own life to add.
+- Use ONLY facts from the candidate's resume and target job below. Never invent companies, numbers, awards, experiences, methods or results. Do not add how something happened (for example "I listened to their concerns" or "I tailored my pitch") unless the resume says so, and do not work out new numbers such as percentages.
+- Each part says something new: Explain gives the reason or how, Prove gives the one example from the resume, Link connects to the job. Never repeat the same example in two parts.
+- If the resume has no fact for a part, keep that part short and general, and put a note in "missing" telling the learner which fact from their own life to add (for example "Add what you actually did to convince the shops").
 - Natural spoken English at B1+ level, first person, the way a confident young professional talks. No fancy words, no clichés like "passionate", "synergy" or "go-getter".
 - About 60–90 seconds when spoken (120–200 words), unless the question needs less.
 Return strict JSON only: {"answer":"","explain":"","prove":"","link":"","missing":""}
@@ -209,9 +211,11 @@ async function speech(env,origin,text){
   const cache=globalThis.caches?.default;
   try{const hit=cache&&await cache.match(key);if(hit)return hit}catch{}
   let bytes=null;
-  for(const body of [{model:'gpt-4o-mini-tts',voice:INTERVIEWER_VOICE,input:text,response_format:'mp3',instructions:ACCENT},{model:'tts-1',voice:'onyx',input:text,response_format:'mp3'}]){
-    const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
-    if(r.ok){bytes=new Uint8Array(await r.arrayBuffer());break}
+  // Try each key the Worker has (the WC key is known to work for speech), each with the new voice then the older one.
+  const keys=[...new Set([env.OPENAI_API_KEY,env.WC_OPENAI_API_KEY].filter(Boolean))];
+  outer:for(const k of keys)for(const body of [{model:'gpt-4o-mini-tts',voice:INTERVIEWER_VOICE,input:text,response_format:'mp3',instructions:ACCENT},{model:'tts-1',voice:'onyx',input:text,response_format:'mp3'}]){
+    const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{authorization:'Bearer '+k,'content-type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){bytes=new Uint8Array(await r.arrayBuffer());break outer}
   }
   if(!bytes)return json({error:'The audio could not be made.'},502);
   const res=new Response(bytes,{headers:{'content-type':'audio/mpeg','cache-control':'public, max-age=2592000'}});
