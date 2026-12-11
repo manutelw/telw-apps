@@ -1,0 +1,43 @@
+name: Daily health check
+# Every morning at about 7:15 India time, checks that every app answers as it should
+# and that no administrator button is left unconnected. Problems are posted as a GitHub issue.
+on:
+  schedule:
+    - cron: '47 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the apps
+        id: apps
+        continue-on-error: true
+        run: node .github/scripts/daily-health.mjs
+      - name: Check the administrator buttons
+        id: buttons
+        continue-on-error: true
+        run: node .github/scripts/dead-buttons.mjs | tee dead-buttons.txt
+      - name: Report problems as an issue
+        if: steps.apps.outcome == 'failure' || steps.buttons.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "The daily health check on $(date -u +'%d %b %Y') found these problems:"
+            echo
+            cat health-problems.md 2>/dev/null || true
+            if [ "${{ steps.buttons.outcome }}" = "failure" ]; then echo; echo "Administrator buttons that do nothing:"; sed 's/^/- /' dead-buttons.txt; fi
+            echo
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > body.md
+          n=$(gh issue list --label health-check --state open --json number --jq '.[0].number')
+          gh label create health-check --color B42318 --description "Found by the daily health check" 2>/dev/null || true
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md; else gh issue create --title "Daily health check: something is broken" --label health-check --body-file body.md; fi
+          exit 1
