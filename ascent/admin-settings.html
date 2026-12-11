@@ -180,7 +180,8 @@
         <button id="liveMockAppButton" class="app-card live" type="button"><strong>Live Mock Interview</strong><span>Open Live Mock with administrator access</span></button>
         <button id="dialogueLabAppLink" class="app-card dialogue" type="button"><strong>Dialogue Lab – Test</strong><span>Open the separate Below-5 video and speaking-practice site with free admin access</span></button>
         <a class="app-card gd" href="../gd-lab/admin-builder.html"><strong>GD Lab</strong><span>Upload a JD, prepare GD topics and manage targeted student release</span></a>
-        <a id="piLabAppButton" class="app-card pi" href="../pi-lab/units/"><strong>PI Lab</strong><span>Personal Interview Skills: practise, ask and answers, Unit 1</span></a>
+        <button id="piLabAppButton" class="app-card pi" type="button"><strong>PI Lab</strong><span>Private administrator workspace</span></button>
+        <a class="app-card pi" href="../pi-lab/units/"><strong>PI Lab – Units</strong><span>Personal Interview Skills: practise, ask a question and answers, Unit 1</span></a>
         <a class="app-card gd" href="./learner-access.html"><strong>GD Practice</strong><span>Grant or remove student access to the GD practice question bank</span></a>
         <a class="app-card pi" href="./learner-access.html"><strong>PI Practice</strong><span>Grant or remove student access to the PI practice question bank</span></a>
         <a class="app-card pi" href="../pi-practice/" target="_blank" rel="noopener noreferrer"><strong>ASK → TEST → PROVE</strong><span>Open the 20-question PI interviewer-intent practice and AI feedback exercise</span></a>
@@ -601,5 +602,27 @@
     }
       document.getElementById("dialogueLabAppLink")?.addEventListener("click",openDialogueLabAdmin);
   </script>
+<script id="adminTileHandoffs">
+/* PI Lab and PCL tiles: open the administrator view by handing over this administrator session.
+   (This code used to be added by a Cloudflare Pages function that no longer runs.) */
+(function(){
+  function adminToken(){
+    for(const key of ['ascent_admin_master_session','ascent_trainer_session']){
+      try{const s=JSON.parse(localStorage.getItem(key)||'null');const exp=new Date(s?.expiresAt||s?.expires_at||0).getTime();const token=s?.sessionToken||s?.session_token;if(token&&String(s?.role||'').toUpperCase()==='ADMIN'&&Number.isFinite(exp)&&exp>Date.now())return token;}catch(_){}
+    }
+    return '';
+  }
+  function launch(action){
+    const token=adminToken();
+    if(!token){location.href='./admin-login.html';return;}
+    const form=document.createElement('form');form.method='POST';form.action=action;form.style.display='none';
+    const input=document.createElement('input');input.type='hidden';input.name='ascent_session_token';input.value=token;form.appendChild(input);document.body.appendChild(form);form.submit();
+  }
+  const pcl=document.getElementById('pclAdminAppButton');
+  if(pcl)pcl.addEventListener('click',e=>{e.preventDefault();launch('https://pcl-professional-communication-lab.pages.dev/admin-handoff');});
+  const pi=document.getElementById('piLabAppButton');
+  if(pi)pi.addEventListener('click',e=>{e.preventDefault();launch('/pi-lab/admin-handoff');});
+})();
+</script>
 </body>
 </html>
