@@ -5,6 +5,7 @@ import {handlePayments} from './workers/ielts/payments.mjs';
 import clarion from './worker-oracy.js';
 import {onRequestPost as narrateAudioStudio} from './functions/oracy/audio-studio-narrator.js';
 import base from './worker.js';
+import {handleWc} from './workers/wc/wc.mjs';
 import {TELW_PUBLIC_SLUGS} from './worker.js';
 import {onRequestPost as evaluatePiPractice} from './functions/api/pi-practice/evaluate.js';
 import {onRequestPost as coachPiStudio} from './functions/api/pi-studio/coach.js';
@@ -28,7 +29,9 @@ export default {
   async fetch(request,env){
     const url=new URL(request.url);
     const host=url.hostname;
-    if(url.pathname.startsWith('/workers/ielts/'))return new Response('Not found',{status:404});
+    if(url.pathname.startsWith('/workers/ielts/')||url.pathname.startsWith('/workers/wc/'))return new Response('Not found',{status:404});
+    // Workplace Conversations Online (test build, administrator only): clarionprep.com/wc/
+    if(url.pathname==='/wc'||url.pathname.startsWith('/wc/')){const wc=await handleWc(request,env);if(wc)return wc;}
     // telwenglish.com: TELW's new main address. It shows the same public pages as manuvikraman.com.
     // Tests, payments, the team area and anything else not a public page still open on manuvikraman.com.
     if(host==='www.telwenglish.com')return new Response(null,{status:308,headers:{location:'https://telwenglish.com'+url.pathname+url.search,'cache-control':'no-store'}});
