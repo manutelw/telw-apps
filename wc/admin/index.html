@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WC Online · Learners</title>
+<link rel="stylesheet" href="/wc/wc.css?v=3">
+<style>main{max-width:1000px}table{width:100%;border-collapse:collapse;background:#fff;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eceeef;vertical-align:top}th{background:#13233f;color:#fff}.wrap{overflow-x:auto}td .btn{padding:8px 12px;font-size:14px;min-height:0}</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/wc/"><img src="/wc/img/logo.png" alt=""><span><b>TELW</b><small>WC Online · Learners</small></span></a></header>
+<main>
+<h1>Learners</h1>
+<p class="muted">Reset a device when a learner has changed phone or cleared their browser. They can then sign in once on the new device.</p>
+<div class="wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Email</th><th>Joined</th><th>Last seen</th><th>Device</th></tr></thead><tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</main>
+<script>
+(function(){
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'–';
+async function api(body){const r=await fetch('/wc/admin-api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()}
+async function load(){
+  const d=await api({action:'list'});const L=d.learners||[];
+  document.getElementById('rows').innerHTML=L.length?L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.mobile)}</td><td>${esc(l.email)}</td><td>${day(l.created_at)}</td><td>${day(l.last_seen)}</td><td>${l.locked?`<button class="btn line" data-id="${esc(l.id)}">Reset device</button>`:'Not locked'}</td></tr>`).join(''):'<tr><td colspan="6">No learners yet.</td></tr>';
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{if(!confirm('Reset the device for this learner?'))return;await api({action:'reset',id:b.dataset.id});load()});
+}
+load();
+})();
+</script>
+</body>
+</html>
