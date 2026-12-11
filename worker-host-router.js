@@ -7,6 +7,10 @@ import {onRequestPost as narrateAudioStudio} from './functions/oracy/audio-studi
 import base from './worker.js';
 import {handleWc} from './workers/wc/wc.mjs';
 import {handlePiLabUnits} from './workers/pilab/pilab.mjs';
+import {onRequestPost as piLabAdminHandoff} from './functions/pi-lab/admin-handoff.js';
+import {onRequestPost as liveMockAdminHandoff} from './functions/live-mock/admin-handoff.js';
+import {onRequestPost as pclAdminHandoff} from './functions/ascent/pcl-admin-handoff.js';
+import {handleHealth} from './workers/health.mjs';
 import {TELW_PUBLIC_SLUGS} from './worker.js';
 import {onRequestPost as evaluatePiPractice} from './functions/api/pi-practice/evaluate.js';
 import {onRequestPost as coachPiStudio} from './functions/api/pi-studio/coach.js';
@@ -33,6 +37,15 @@ export default {
     if(url.pathname.startsWith('/workers/ielts/')||url.pathname.startsWith('/workers/wc/')||url.pathname.startsWith('/workers/pilab/'))return new Response('Not found',{status:404});
     // Workplace Conversations Online (test build, administrator only): clarionprep.com/wc/
     if(url.pathname==='/wc'||url.pathname.startsWith('/wc/')){const wc=await handleWc(request,env);if(wc)return wc;}
+    // Administrator hand-offs used by the PI Lab, Live Mock and PCL tiles in the ASCENT apps page.
+    // They were Cloudflare Pages functions, which do not run on this Worker, so they are routed here.
+    if(request.method==='POST'&&(host==='clarionprep.com'||host==='www.clarionprep.com')){
+      if(url.pathname==='/pi-lab/admin-handoff')return piLabAdminHandoff({request,env});
+      if(url.pathname==='/live-mock/admin-handoff')return liveMockAdminHandoff({request,env});
+      if(url.pathname==='/ascent/pcl-admin-handoff')return pclAdminHandoff({request,env});
+    }
+    // Daily health check: is the AI working? (result cached for an hour)
+    if(url.pathname==='/health/ai'){const h=await handleHealth(request,env);if(h)return h;}
     // PI Lab units (Personal Interview Skills): the API only; the pages are served and gated like the rest of /pi-lab/.
     if(url.pathname==='/pi-lab/units/api'){const pl=await handlePiLabUnits(request,env);if(pl)return pl;}
     // telwenglish.com: TELW's new main address. It shows the same public pages as manuvikraman.com.
