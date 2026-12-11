@@ -117,31 +117,46 @@ Question: "${q.q}"
 What the interviewer wants to know: ${q.want}
 How to answer: ${q.how}
 Things to avoid in this answer: ${q.avoid}
-Check each of the four parts. A part counts only if the candidate really did it – for Prove, a real example with something that happened; for Link, a clear connection to the job or company. Quote the candidate's own words for each part they did.
-Also judge "focus" from 0 to 2: 2 = everything is relevant and nothing to avoid; 1 = some padding or one thing to avoid; 0 = mostly off the point.
-Give exactly ONE thing to fix next time – the most important one – and show how, with a short example sentence built from the candidate's own facts. If all four parts are there, the fix should make the answer sharper.
+Judge each of the four parts strictly, as a real interviewer would:
+- "good": the part is clearly there and does its job.
+   Answer = the main point in the first sentence (for "Tell me about yourself": who the candidate is NOW – degree, role or main strength – not just their name).
+   Explain = why or how, adding something new.
+   Prove = ONE specific example with the details an interviewer believes: where it happened, what the candidate personally did, and a result (a number if possible).
+   Link = a clear connection to THIS job or company.
+- "weak": the part is there but thin or vague (e.g. only a name, a claim like "I sold 20% more" with no where/what/how, a link like "I can do that in your company also").
+- "missing": not there.
+For each part give a short "note" (under 25 words) saying what is good or exactly what to add, and quote the candidate's own words if the part is there.
+Then judge "focus" from 0 to 2: 2 = everything relevant and nothing to avoid; 1 = some padding or one thing to avoid; 0 = mostly off the point.
+The answer lasted ${secs} seconds; the target is ${q.min}–${q.max} seconds.
+${secs<q.min?`It is too short. In "length_tip" give 2 or 3 concrete things to ADD, each saying which part it goes in and what to say, using facts from the candidate's resume (for example: "In Prove, say where you sold – which shop or company – and how you did it").`:secs>q.max?`It is too long. In "length_tip" say what to cut or shorten (2 or 3 points).`:'Length is fine: leave "length_tip" empty.'}
+Write a "plan" for the next try: for each part, one short line telling the candidate what to say, built from their own resume facts and their own words. Give the content and a starter phrase, not a polished full answer (for example: "Start with: I've just finished my MBA in marketing from FIIB, and I enjoy selling…").
+Never invent facts that are not in the resume or the answer. If a fact is missing, say what kind of fact to add from their own life (for example "add the name of the shop and how many customers you served").
 Write for a B1 learner: plain words, short sentences, no jargon. Speak to the learner as "you".
 ${prev.length?'Earlier attempts at this question (to say whether this one is better):\n'+prev.map((p,i)=>`Attempt ${i+1}: ${String(p).slice(0,700)}`).join('\n'):''}
 Return strict JSON only:
-{"parts":{"answer":{"done":false,"quote":""},"explain":{"done":false,"quote":""},"prove":{"done":false,"quote":""},"link":{"done":false,"quote":""}},"focus":0,"avoided":"","well":"","fix":"","example":"","progress":""}
+{"parts":{"answer":{"status":"missing","quote":"","note":""},"explain":{"status":"missing","quote":"","note":""},"prove":{"status":"missing","quote":"","note":""},"link":{"status":"missing","quote":"","note":""}},"focus":0,"avoided":"","well":"","length_tip":[""],"plan":{"answer":"","explain":"","prove":"","link":""},"progress":""}
 - avoided: if they said something from the "things to avoid" list, name it briefly; else empty.
 - well: one specific thing they did well, quoting them.
-- fix: the one thing to change, under 25 words.
-- example: one sentence they could say instead, using their own facts.
 - progress: if there were earlier attempts, one short sentence on what improved or did not; else empty.`;
   const user=`${prof.text}\n\nThe candidate's spoken answer (${secs} seconds):\n${said}`;
-  const out=await chatJson(env,[{role:'system',content:system},{role:'user',content:user}],0.2,700);
-  const P=out.parts||{};
-  const parts={};let partScore=0;
-  for(const k of ['answer','explain','prove','link']){const d=Boolean(P[k]?.done);parts[k]={done:d,quote:d?String(P[k]?.quote||'').slice(0,300):''};if(d)partScore+=2}
+  const out=await chatJson(env,[{role:'system',content:system},{role:'user',content:user}],0.2,1200);
+  const P=out.parts||{},PL=out.plan||{};
+  const parts={},plan={};let partScore=0;
+  for(const k of ['answer','explain','prove','link']){
+    const st=['good','weak','missing'].includes(P[k]?.status)?P[k].status:'missing';
+    parts[k]={status:st,done:st!=='missing',quote:st!=='missing'?String(P[k]?.quote||'').slice(0,300):'',note:String(P[k]?.note||'').slice(0,250)};
+    partScore+=st==='good'?2:st==='weak'?1:0;
+    plan[k]=String(PL[k]||'').slice(0,300);
+  }
   const lengthScore=secs>=q.min&&secs<=q.max?2:(secs>=q.min*0.75&&secs<=q.max*1.25?1:0);
   const focus=Math.max(0,Math.min(2,Math.round(Number(out.focus)||0)));
-  // 10 marks: Answer 2 + Explain 2 + Prove 2 + Link 2 + Length 1 + Focus 1 (length and focus halved to fit 10).
+  // 10 marks: each part good 2 / weak 1 / missing 0, plus length and focus (each 0–2, halved together to 0–2).
   const score=Math.min(10,partScore+Math.round((lengthScore+focus)/2));
   const lengthNote=secs<q.min*0.75?`Too short: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs>q.max*1.25?`Too long: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs<q.min?`A little short: ${secs} seconds. Aim for ${q.min}–${q.max}.`:secs>q.max?`A little long: ${secs} seconds. Aim for ${q.min}–${q.max}.`:`Good length: ${secs} seconds.`;
-  return json({attempt:no,you:said,seconds:secs,score,parts,lengthNote,
-    avoided:String(out.avoided||'').slice(0,200),well:String(out.well||'').slice(0,400),fix:String(out.fix||'').slice(0,300),
-    example:String(out.example||'').slice(0,400),progress:String(out.progress||'').slice(0,300),
+  const lengthTips=(Array.isArray(out.length_tip)?out.length_tip:[out.length_tip]).map(x=>String(x||'').trim()).filter(Boolean).slice(0,3).map(x=>x.slice(0,250));
+  return json({attempt:no,you:said,seconds:secs,score,parts,lengthNote,lengthTips,plan,
+    avoided:String(out.avoided||'').slice(0,200),well:String(out.well||'').slice(0,400),
+    progress:String(out.progress||'').slice(0,300),
     last:no>=MAX_ATTEMPTS,usage:await usage(env,who)});
 }
 
