@@ -106,15 +106,19 @@ function listen(s){
   <div class="row"><a class="btn navy" href="#step/${s.id}/talk">Your turn: talk to Priya →</a></div>`;
   $('#words').onclick=()=>{const l=$('#lines');l.classList.toggle('hidden');$('#words').textContent=l.classList.contains('hidden')?'Show the words':'Hide the words'};
   let playing=false;
+  let urls=null;
+  const load=()=>{if(urls)return urls;const out=new Array(s.dialogue.length);let next=0;
+    const worker=async()=>{while(next<s.dialogue.length){const i=next++;const [who,text]=s.dialogue[i];out[i]=ttsUrl(text,U.voices[who]||'marin');try{await out[i]}catch{}}};
+    for(let w=0;w<4;w++)worker();
+    urls={get:i=>{if(out[i])return out[i];return new Promise(r=>{const t=setInterval(()=>{if(out[i]){clearInterval(t);r(out[i])}},100)})}};return urls};
+  load();
   $('#play').onclick=async()=>{
     if(playing){playing=false;stopAudio();$('#play').textContent='▶ Play the conversation';$('#st').textContent='';return}
     playing=true;$('#play').textContent='■ Stop';
     const st=$('#st');
     for(let i=0;i<s.dialogue.length&&playing;i++){
-      const [who,text]=s.dialogue[i];
       app.querySelectorAll('.line').forEach(x=>x.classList.toggle('on',x.dataset.i==String(i)));
-      st.textContent='Loading…';
-      try{const url=await ttsUrl(text,U.voices[who]||'marin');st.textContent='';if(!playing)break;await playUrl(url)}catch(e){st.textContent=e.message;break}
+      try{const p=load().get(i);const t=setTimeout(()=>{st.textContent='Loading…'},400);const url=await p;clearTimeout(t);st.textContent='';if(!playing)break;await playUrl(url)}catch(e){st.textContent=e.message;break}
     }
     playing=false;$('#play').textContent='▶ Play again';app.querySelectorAll('.line').forEach(x=>x.classList.remove('on'));
   };
