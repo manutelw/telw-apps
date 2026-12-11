@@ -11,7 +11,7 @@ const $=s=>app.querySelector(s);
 async function post(body){
   const r=await fetch('/wc/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({unit:1,...body})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');
+  if(!r.ok)throw new Error((d.error||'Something went wrong. Please try again.')+(d.detail?' ['+d.detail+']':''));
   return d;
 }
 async function postForm(fields,blob){
@@ -21,7 +21,7 @@ async function postForm(fields,blob){
   f.append('audio',blob,'speech.'+(blob.type.includes('mp4')?'mp4':'webm'));
   const r=await fetch('/wc/api',{method:'POST',body:f});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');
+  if(!r.ok)throw new Error((d.error||'Something went wrong. Please try again.')+(d.detail?' ['+d.detail+']':''));
   return d;
 }
 
@@ -30,7 +30,7 @@ let player=new Audio();
 function stopAudio(){try{player.pause()}catch{}}
 async function ttsUrl(text,voice,style){
   const r=await fetch('/wc/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({unit:1,action:'tts',text,voice,style:style||''})});
-  if(!r.ok)throw new Error('The audio could not load. Please try again.');
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error((d.error||'The audio could not load. Please try again.')+(d.detail?' ['+d.detail+']':''))}
   return URL.createObjectURL(await r.blob());
 }
 function playUrl(url){return new Promise(res=>{stopAudio();player=new Audio(url);player.onended=res;player.onerror=res;player.play().catch(res)})}

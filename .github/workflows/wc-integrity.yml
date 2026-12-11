@@ -1,0 +1,23 @@
+name: WC Online Integrity
+on:
+  pull_request:
+    paths:
+      - 'wc/**'
+      - 'workers/wc/**'
+      - '.github/workflows/wc-integrity.yml'
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check WC files
+        run: |
+          node --check wc/app.js
+          node --input-type=module -e "import('./workers/wc/wc.mjs').then(m=>{if(typeof m.handleWc!=='function')process.exit(1)})"
+          node --input-type=module -e "import('./workers/wc/unit1.mjs').then(m=>{if(m.UNIT1.steps.length!==3)process.exit(1)})"
+          test -f wc/index.html
