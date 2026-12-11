@@ -183,8 +183,9 @@ const OLD_VOICE={marin:'nova',cedar:'onyx',ash:'echo',coral:'shimmer',verse:'fab
 let lastTtsError='';
 // Every voice is an Indian professional. Names are respelt so the voice says them the Indian way:
 // Rohan = ROH-hun (schwa), Nair = NAA-yer (schwa).
-const ACCENT='Speak English with a natural, educated Indian accent, like a young professional in an office in New Delhi. Do not use an American or British accent.';
-function sayNames(t){return t.replace(/\bRohan\b/g,'Rohun').replace(/\bNair\b/g,'Naayer')}
+const ACCENT='Speak English with a natural, educated Indian accent, like a young professional in an office in New Delhi. Do not use an American or British accent. Say "Roe-hun" as one quick name: stress the first part, and make "hun" short and weak. Say "Naa-yer" as one quick name: a long "naa", then a short, weak "yer".';
+const TTS_VERSION='v3';
+function sayNames(t){return t.replace(/\bRohan\b/g,'Roe-hun').replace(/\bNair\b/g,'Naa-yer')}
 async function ttsBytes(env,text,voice,style){
   text=sayNames(String(text||'').trim().slice(0,600));if(!text)return null;
   const v=VOICES.has(voice)?voice:'marin';
@@ -203,7 +204,7 @@ async function ttsBytes(env,text,voice,style){
 
 async function speech(env,origin,text,voice,style){
   text=text.trim().slice(0,600);if(!text)return json({error:'No text'},400);
-  const key=new Request(origin+'/wc/__tts/'+await sha(voice+'|'+style+'|'+text));
+  const key=new Request(origin+'/wc/__tts/'+await sha(TTS_VERSION+'|'+voice+'|'+style+'|'+text));
   const cache=globalThis.caches?.default;
   try{const hit=cache&&await cache.match(key);if(hit)return hit}catch{}
   const bytes=await ttsBytes(env,text,voice,style);
