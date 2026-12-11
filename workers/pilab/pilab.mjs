@@ -125,7 +125,7 @@ Judge each of the four parts strictly, as a real interviewer would:
    Link = a clear connection to THIS job or company.
 - "weak": the part is there but thin or vague (e.g. only a name, a claim like "I sold 20% more" with no where/what/how, a link like "I can do that in your company also").
 - "missing": not there.
-For each part give a short "note" (under 25 words) saying what is good or exactly what to add, and quote the candidate's own words if the part is there.
+For each part give a short "note" (under 25 words) saying what is good or exactly what to add, and quote the candidate's own words if the part is there. Write every note, tip, plan line and comment directly to the learner as "you" and "your" – never "the candidate", "he", "she" or "they".
 Then judge "focus" from 0 to 2: 2 = everything relevant and nothing to avoid; 1 = some padding or one thing to avoid; 0 = mostly off the point.
 The answer lasted ${secs} seconds; the target is ${q.min}–${q.max} seconds.
 ${secs<q.min?`It is too short. In "length_tip" give 2 or 3 concrete things to ADD, each saying which part it goes in and what to say, using facts from the candidate's resume (for example: "In Prove, say where you sold – which shop or company – and how you did it").`:secs>q.max?`It is too long. In "length_tip" say what to cut or shorten (2 or 3 points).`:'Length is fine: leave "length_tip" empty.'}
