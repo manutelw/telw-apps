@@ -130,6 +130,7 @@ Then judge "focus" from 0 to 2: 2 = everything relevant and nothing to avoid; 1 
 The answer lasted ${secs} seconds; the target is ${q.min}–${q.max} seconds.
 ${secs<q.min?`It is too short. In "length_tip" give 2 or 3 concrete things to ADD, each saying which part it goes in and what to say, using facts from the candidate's resume (for example: "In Prove, say where you sold – which shop or company – and how you did it").`:secs>q.max?`It is too long. In "length_tip" say what to cut or shorten (2 or 3 points).`:'Length is fine: leave "length_tip" empty.'}
 Write a "plan" for the next try: for each part, one short line telling the candidate what to say, built from their own resume facts and their own words. Give the content and a starter phrase, not a polished full answer (for example: "Start with: I've just finished my MBA in marketing from FIIB, and I enjoy selling…").
+Never start a plan line with the candidate's name: the interviewer called them in by name and already knows it.
 Never invent facts that are not in the resume or the answer. If a fact is missing, say what kind of fact to add from their own life (for example "add the name of the shop and how many customers you served").
 Write for a B1 learner: plain words, short sentences, no jargon. Speak to the learner as "you".
 ${prev.length?'Earlier attempts at this question (to say whether this one is better):\n'+prev.map((p,i)=>`Attempt ${i+1}: ${String(p).slice(0,700)}`).join('\n'):''}
@@ -169,6 +170,7 @@ Rules:
 - Use ONLY facts from the candidate's resume and target job below. Never invent companies, numbers, awards, experiences, methods or results. Do not add how something happened (for example "I listened to their concerns" or "I tailored my pitch") unless the resume says so, and do not work out new numbers such as percentages.
 - Each part says something new: Explain gives the reason or how, Prove gives the one example from the resume, Link connects to the job. Never repeat the same example in two parts.
 - If the resume has no fact for a part, keep that part short and general, and put a note in "missing" telling the learner which fact from their own life to add (for example "Add what you actually did to convince the shops").
+- Never start with or mention the candidate's own name: the interviewer already knows it.
 - Natural spoken English at B1+ level, first person, the way a confident young professional talks. No fancy words, no clichés like "passionate", "synergy" or "go-getter".
 - About 60–90 seconds when spoken (120–200 words), unless the question needs less.
 Return strict JSON only: {"answer":"","explain":"","prove":"","link":"","missing":""}
