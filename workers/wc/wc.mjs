@@ -33,6 +33,8 @@ export async function handleWc(request,env){
 }
 
 async function api(request,env){
+  // WC uses its own key when set (WC_OPENAI_API_KEY), else the Worker's shared key.
+  if(env.WC_OPENAI_API_KEY)env={...env,OPENAI_API_KEY:env.WC_OPENAI_API_KEY};
   if(!env.OPENAI_API_KEY)return json({error:'The AI key is not set on this Worker.'},503);
   const ct=request.headers.get('content-type')||'';
   if(ct.includes('multipart/form-data')){
