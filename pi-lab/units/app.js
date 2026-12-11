@@ -48,7 +48,9 @@ function renderList(){
   const p=prof();
   const warn=p.resume.trim()?'':`<div class="card guide"><p><b>Add your resume first.</b> Your feedback and model answers are built from your own facts. <a class="back" data-go="profile">Add it now →</a></p></div>`;
   shell(`${warn}<p class="muted">Pick a question. You hear the interviewer, then you answer out loud. You get three tries, with feedback after each one. After the third, you see a model answer built from your resume.</p>
-  <div class="qlist">${U.questions.map((q,i)=>`<div class="card q" data-q="${q.id}"><span><b>${i+1}.</b> ${esc(q.q)}</span>${badge(q.id)}</div>`).join('')}</div>`);
+  <div class="qlist">${U.questions.map((q,i)=>`<div class="card q" data-q="${q.id}"><span><b>${i+1}.</b> ${esc(q.q)}</span>${badge(q.id)}</div>`).join('')}</div>
+  ${U.questions.some(q=>tries(q.id).length)?`<div class="row"><button class="btn line" id="clearAll">Clear all my tries in this unit</button></div>`:''}`);
+  const ca=app.querySelector('#clearAll');if(ca)ca.onclick=()=>{if(confirm('Clear all your tries and model answers in this unit? Your resume stays.')){U.questions.forEach(q=>{try{localStorage.removeItem(triesKey(q.id));localStorage.removeItem(triesKey(q.id)+'_model')}catch{}});render()}};
   app.querySelectorAll('[data-q]').forEach(c=>c.onclick=()=>{current=c.dataset.q;render()});
   app.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{tab=a.dataset.go;render()});
 }
@@ -68,7 +70,7 @@ function renderQuestion(id){
   </div>
   <div id="fb">${last?feedbackHtml(last):''}</div>
   <div id="model">${done?modelBlock(id):''}</div>
-  ${done?`<div class="row"><button class="btn line" id="again">Start this question again</button></div>`:''}`);
+  ${t.length?`<div class="row"><button class="btn line" id="again">Clear my tries and start this question again</button></div>`:''}`);
   app.querySelector('[data-back]').onclick=()=>{stopRec();current=null;render()};
   app.querySelector('#hear').onclick=()=>hear(q.q);
   const rec=app.querySelector('#rec');if(rec)rec.onclick=()=>toggleRec(q);
