@@ -4,8 +4,8 @@ export const UNIT1={
   no:1,
   title:'Presenting Yourself',
   questions:[
-    {id:'q1',q:'Tell me about yourself.',want:'Can you pick out what matters and say it briefly?',how:'Now, Before, Proof, Next. 60–90 seconds. Leave out family, home town and hobbies.',min:60,max:90,
-      avoid:'family details, home town, hobbies, reading the resume line by line, a list of adjectives with no proof'},
+    {id:'q1',q:'Tell me about yourself.',want:'Can you pick out what matters and say it briefly?',how:'Don\u2019t start with your name \u2013 they already know it. Now, Before, Proof, Next. 60–90 seconds. Leave out family, home town and hobbies.',min:60,max:90,
+      avoid:'starting with or repeating your own name (the interviewer already called you in by name), family details, home town, hobbies, reading the resume line by line, a list of adjectives with no proof'},
     {id:'q2',q:'Walk me through your resume.',want:'Why you made your choices, and how they connect.',how:'Go in order. For each stop: what, why, and what you got from it. Explain each move. End with this job. Under 2 minutes.',min:60,max:120,
       avoid:'reading the resume out, skipping the reasons for each move, no link to this job at the end'},
     {id:'q3',q:'Tell me something that isn’t on your resume.',want:'Who you are beyond your marks and job titles.',how:'One true story that shows a quality the job needs. Prove it and link it. Don’t repeat your resume.',min:45,max:90,
