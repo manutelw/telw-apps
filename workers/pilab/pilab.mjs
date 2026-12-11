@@ -129,9 +129,13 @@ For each part give a short "note" (under 25 words) saying what is good or exactl
 Then judge "focus" from 0 to 2: 2 = everything relevant and nothing to avoid; 1 = some padding or one thing to avoid; 0 = mostly off the point.
 The answer lasted ${secs} seconds; the target is ${q.min}–${q.max} seconds.
 ${secs<q.min?`It is too short. In "length_tip" give 2 or 3 concrete things to ADD, each saying which part it goes in and what to say, using facts from the candidate's resume (for example: "In Prove, say where you sold – which shop or company – and how you did it").`:secs>q.max?`It is too long. In "length_tip" say what to cut or shorten (2 or 3 points).`:'Length is fine: leave "length_tip" empty.'}
-Write a "plan" for the next try: for each part, one short line telling the candidate what to say, built from their own resume facts and their own words. Give the content and a starter phrase, not a polished full answer (for example: "Start with: I've just finished my MBA in marketing from FIIB, and I enjoy selling…").
-Never start a plan line with the candidate's name: the interviewer called them in by name and already knows it.
-Never invent facts that are not in the resume or the answer. If a fact is missing, say what kind of fact to add from their own life (for example "add the name of the shop and how many customers you served").
+Write a "plan" for the next try, one line per part. Each line has a short instruction, then a starter sentence with blanks (___) for the learner to fill from their own life, and, where a fact is missing, one question that helps them find it. Use their real facts (from the resume and what they said) in the starter; put ___ wherever only they can know the answer. Follow these shapes:
+- answer: "Don't start with your name – they already know it. Start with what you are now: '<their degree/role from the resume>, and I ___.'"
+- explain: the reason must come from what the learner is ABLE to do, in this shape: "Say what you are able to do that makes you enjoy it: 'I enjoy <activity> because I'm able to ___.' Ask yourself: <one question that helps them find their own real reason>." Never supply a ready-made reason (no stock phrases like "solving customer problems" or "building strong relationships") unless the learner said it.
+- prove: ask for the definite steps they took, in order, and the result: "Describe the steps you took: 'At <place>, first I ___, then I ___, and <result they gave>.'" If they gave a result but no steps, ask what exactly they did.
+- link: show the difference their steps made, then connect it to the job: "Show what changed because of you: 'Without these steps, <result> would have been only ___, because ___. In this <job>, I'll ___.'"
+Never invent facts, reasons, steps, numbers or results that are not in the resume or the answer. Never start a plan line with the candidate's name.
+These shapes are written for "Tell me about yourself". For other questions, keep the same idea and adapt the wording: the main point first, the learner's OWN reason (what they are able to do, never a stock reason), the definite steps they took with the result, and the difference they made linked to this job. For a weakness, the steps are what they are doing to improve, and the link is how it is going.
 Write for a B1 learner: plain words, short sentences, no jargon. Speak to the learner as "you".
 ${prev.length?'Earlier attempts at this question (to say whether this one is better):\n'+prev.map((p,i)=>`Attempt ${i+1}: ${String(p).slice(0,700)}`).join('\n'):''}
 Return strict JSON only:
@@ -168,6 +172,7 @@ ${FRAMEWORK}
 ${guide?`For this question: ${guide}`:''}
 Rules:
 - Use ONLY facts from the candidate's resume and target job below. Never invent companies, numbers, awards, experiences, methods or results. Do not add how something happened (for example "I listened to their concerns" or "I tailored my pitch") unless the resume says so, and do not work out new numbers such as percentages.
+- Never give a ready-made reason, method or step that is not in the resume (no stock phrases like "I like solving customer problems"). Where the resume does not give the real reason or the steps, write that part with ___ blanks and say in "missing" what to add.
 - Each part says something new: Explain gives the reason or how, Prove gives the one example from the resume, Link connects to the job. Never repeat the same example in two parts.
 - If the resume has no fact for a part, keep that part short and general, and put a note in "missing" telling the learner which fact from their own life to add (for example "Add what you actually did to convince the shops").
 - Never start with or mention the candidate's own name: the interviewer already knows it.
