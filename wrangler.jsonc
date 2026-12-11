@@ -4,7 +4,8 @@
   "main": "worker-host-router.js",
   "compatibility_date": "2026-09-08",
   "vars": {
-    "TELW_FROM_EMAIL": "TELW IELTS <ielts@mail.clarionprep.com>"
+    "TELW_FROM_EMAIL": "TELW IELTS <ielts@mail.clarionprep.com>",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGqpxA1xJSA5BIHw"
   },
   "assets": {
     "directory": ".",
