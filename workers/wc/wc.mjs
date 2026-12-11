@@ -181,11 +181,16 @@ async function transcribe(env,audio){
 const VOICES=new Set(['marin','cedar','ash','coral','verse','sage','ballad']);
 const OLD_VOICE={marin:'nova',cedar:'onyx',ash:'echo',coral:'shimmer',verse:'fable',sage:'alloy',ballad:'fable'};
 let lastTtsError='';
+// Every voice is an Indian professional. Names are respelt so the voice says them the Indian way:
+// Rohan = ROH-hun (schwa), Nair = NAA-yer (schwa).
+const ACCENT='Speak English with a natural, educated Indian accent, like a young professional in an office in New Delhi. Do not use an American or British accent.';
+function sayNames(t){return t.replace(/\bRohan\b/g,'Rohun').replace(/\bNair\b/g,'Naayer')}
 async function ttsBytes(env,text,voice,style){
-  text=String(text||'').trim().slice(0,600);if(!text)return null;
+  text=sayNames(String(text||'').trim().slice(0,600));if(!text)return null;
   const v=VOICES.has(voice)?voice:'marin';
+  style=ACCENT+' '+(style||'Speak warmly and naturally, at a relaxed pace. Read the whole text.');
   const tries=[
-    {model:'gpt-4o-mini-tts',voice:v,input:text,response_format:'mp3',instructions:style||'Speak warmly and naturally, at a relaxed pace. Read the whole text.'},
+    {model:'gpt-4o-mini-tts',voice:v,input:text,response_format:'mp3',instructions:style},
     {model:'tts-1',voice:OLD_VOICE[v]||'nova',input:text,response_format:'mp3'}
   ];
   for(const body of tries){
