@@ -1,4 +1,9 @@
 // PI Lab Units (Personal Interview Skills): clarionprep.com/pi-lab/units/
+// Standards (Manu, Dec 2026) — apply to every question in every unit of the book:
+// strict good / needs more / missing per TELW part; avoid-list costs a mark; no full part = 5 max;
+// plans use the learner's own facts with ___ blanks and questions, never stock reasons or invented facts;
+// never start with or mention the learner's name; feedback speaks to the learner as "you".
+// New units only add a data file (questions with want / how / avoid / min / max) and an entry in UNITS.
 // Pages live in /pi-lab/units/ and are opened by the same PI Lab access as the rest of /pi-lab/
 // (paid, institutional or administrator). This module only serves the API at /pi-lab/units/api.
 // The AI work happens here with the Worker's OPENAI_API_KEY (or PILAB_OPENAI_API_KEY when set).
@@ -116,7 +121,7 @@ ${FRAMEWORK}
 Question: "${q.q}"
 What the interviewer wants to know: ${q.want}
 How to answer: ${q.how}
-Things to avoid in this answer: ${q.avoid}
+Things to avoid in this answer: ${q.avoid}; and, for every question, starting with or stating your own name (the interviewer already knows it)
 Judge each of the four parts strictly, as a real interviewer would:
 - "good": the part is clearly there and does its job.
    Answer = the main point in the first sentence (for "Tell me about yourself": who the candidate is NOW – degree, role or main strength – not just their name).
