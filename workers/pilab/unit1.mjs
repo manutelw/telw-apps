@@ -30,19 +30,19 @@ export const UNIT1={
       avoid:'"because I need this job", a list of qualities with no proof, nothing about what the company needs'}
   ],
   answers:[
-    {title:'D. Fix Rohit’s answers – model answers',items:[
+    {title:'Task 4: Fix Rohit’s answers – model answers',items:[
       {q:'Tell me about yourself.',a:'I’m a mechanical engineer, and what I enjoy most is making things move faster and cost less. For my final-year project, I made a new layout plan for a local warehouse, and it cut loading time by twenty per cent. In my internship at a car-parts maker, I built a tracker for late deliveries that the team still uses. That’s why I’m keen to start my career as a business analyst in logistics.',
         parts:{answer:'I’m a mechanical engineer, and what I enjoy most is making things move faster and cost less.',explain:'(Before) Final-year project and internship.',prove:'The layout plan cut loading time by twenty per cent; the tracker is still in use.',link:'That’s why I’m keen to start my career as a business analyst in logistics.'}},
       {q:'What is your greatest weakness?',a:'I get nervous when I speak to large groups. I noticed it in college, when I avoided presenting our project. So I joined the debate club and made myself speak at six debates. I’m much more comfortable now, and I keep looking for chances to present, because analysts have to explain their findings to managers.',
         parts:{answer:'I get nervous when I speak to large groups.',explain:'I noticed it in college, when I avoided presenting our project.',prove:'I joined the debate club and made myself speak at six debates.',link:'Analysts have to explain their findings to managers.'}}
     ]},
-    {title:'E. Get ready for follow-up questions – possible questions',items:[
+    {title:'Task 5: Think like an interviewer – possible questions',items:[
       {q:'Sponsorship team, college fest: helped raise ₹2.5 lakh, above the target',a:'What exactly did you do in the team? How much did you raise yourself? What did you do when a company said no? What was the target, and why did you beat it?',
         sample:'Follow-up: "How much did you raise yourself?" – Possible answer for Priya: "About sixty thousand. I took over thirty companies when two members dropped out, and five of them said yes."'},
       {q:'Part-time, family friend’s sweet shop (6 months): handled billing and Diwali orders',a:'Why did you work there? What did you learn about customers? What was the hardest part of the Diwali rush? How many orders did you handle?',
         sample:'Follow-up: "What did you learn about customers?" – Possible answer for Priya: "That people buy on trust. Regular customers came back because we remembered their orders, so I started keeping a list of what each one liked."'}
     ]},
-    {title:'F. Your turn',items:[
+    {title:'Tasks 6 and 7: Say it and practise it',items:[
       {q:'Checking your own answers',a:'Answers will vary. Practise each question in the Practise section of this unit: you get three attempts, feedback after each one, and a model answer built from your own resume after the third.'}
     ]}
   ]
